@@ -11,13 +11,20 @@
  * the library itself stores no card bodies.
  */
 
-export type CardLibrarySourceKind = 'files' | 'folder' | 'zip' | 'caselist';
+export type CardLibrarySourceKind = 'files' | 'folder' | 'zip' | 'caselist' | 'pack';
+
+/** The label of a library pack source. */
+export const CARD_LIBRARY_PACK_LABEL = 'Library pack';
+/** The label of the shared pack this build links to. */
+export const CARD_LIBRARY_SHARED_PACK_LABEL = 'Shared card library';
 
 export type CardLibrarySourceStatus =
-  /** A caselist's bulk zip being downloaded. */
+  /** A caselist's bulk zip (or the shared library pack) being downloaded. */
   | 'downloading'
-  /** A picked zip being copied into the library. */
+  /** A picked zip or pack being copied into the library. */
   | 'copying'
+  /** A library pack's manifest and checksum being checked. */
+  | 'checking'
   /** Waiting for its turn to be read. */
   | 'queued'
   | 'indexing'
@@ -50,7 +57,37 @@ export interface CardLibrarySourceInfo {
   cards: number;
   /** Bytes the library keeps for this source (a zip's copy; 0 otherwise). */
   bytes: number;
+  /** Library packs: when the pack was made (ISO). */
+  created?: string;
+  /** Library packs: true for the shared pack this build links to. */
+  builtIn?: boolean;
   addedAt: number;
+}
+
+/** "Export library pack" progress. */
+export interface CardLibraryExportStatus {
+  state: 'running' | 'done' | 'error' | 'cancelled';
+  /** Word files (or pack chunks) to read, and read so far. */
+  files: number;
+  filesDone: number;
+  /** Cards written so far, and cards that could not be read again. */
+  cards: number;
+  skipped: number;
+  /** Bytes written so far. */
+  bytes: number;
+  /** The pack's file name (no folder). */
+  fileName: string;
+  /** When done: sha256 of the whole file (hex). */
+  sha256?: string;
+  error?: string;
+  tookMs: number;
+}
+
+/** The shared pack this build links to (the link itself stays in the
+ *  service). */
+export interface CardLibraryBuiltInPack {
+  sizeBytes: number;
+  cards: number;
 }
 
 export interface CardLibraryStatus {
@@ -66,6 +103,10 @@ export interface CardLibraryStatus {
   unique: number;
   /** Bytes under userData/card-library. */
   diskBytes: number;
+  /** Set when this build links to a shared library pack. */
+  builtInPack?: CardLibraryBuiltInPack;
+  /** The last (or running) library pack export. */
+  export?: CardLibraryExportStatus;
 }
 
 export interface CardLibraryQueryParams {
@@ -132,7 +173,7 @@ export interface CardLibraryCardResult {
 }
 
 /** What the user picks to add: Word files, a folder, or a zip. */
-export type CardLibraryAddKind = 'files' | 'folder' | 'zip';
+export type CardLibraryAddKind = 'files' | 'folder' | 'zip' | 'pack';
 
 export interface CardLibraryAddResult {
   added: number;

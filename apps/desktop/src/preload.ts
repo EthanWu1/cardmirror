@@ -343,8 +343,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   /** Show the Word files / folder / zip picker and add what the user
    *  picks to the card library. */
-  cardLibraryAdd: (kind: 'files' | 'folder' | 'zip') =>
+  cardLibraryAdd: (kind: 'files' | 'folder' | 'zip' | 'pack') =>
     ipcRenderer.invoke('host:card-library-add', kind) as Promise<{ added: number; errors: string[] }>,
+  /** Show the save dialog and export the library to one pack file. */
+  cardLibraryExport: () => ipcRenderer.invoke('host:card-library-export') as Promise<{ started: boolean; note?: string }>,
+  /** The shared library pack this build links to (size and card count
+   *  only), or null. */
+  cardLibraryBuiltInPack: () =>
+    ipcRenderer.invoke('host:card-library-built-in-pack') as Promise<{ sizeBytes: number; cards: number } | null>,
   /** Ask main for a MessagePort to the document host (documents shown
    *  in more than one window). Arrives as the
    *  `cardmirror:doc-host-port` window message, with the view's name. */

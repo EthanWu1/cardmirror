@@ -377,7 +377,7 @@ describe('card library core', () => {
     const r = await c.addPaths([own, path.join(own, 'sources')]);
     expect(r.added).toBe(0);
     fs.writeFileSync(path.join(tmp, 'notes.txt'), 'x');
-    expect((await c.addPaths([path.join(tmp, 'notes.txt')])).errors).toEqual(['notes.txt: not a Word file, folder or zip']);
+    expect((await c.addPaths([path.join(tmp, 'notes.txt')])).errors).toEqual(['notes.txt: not a Word file, folder, zip or library pack']);
     fs.mkdirSync(path.join(tmp, 'Empty'));
     expect((await c.addPaths([path.join(tmp, 'Empty')])).errors).toEqual(['Empty: no Word files']);
   });

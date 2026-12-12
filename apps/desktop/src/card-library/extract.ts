@@ -183,3 +183,15 @@ export async function cardJsonAt(bytes: Uint8Array, idx: number, tag: string): P
   if (!card || (tag && card.tag !== tag)) card = cards.find((c) => c.tag === tag);
   return card ? placeableCard(card.node).toJSON() : null;
 }
+
+/** Several cards of one Word file at once (export reads each file once):
+ *  the same lookup as `cardJsonAt`, per wanted card, null when gone. */
+export async function cardsJsonAt(bytes: Uint8Array, want: ReadonlyArray<{ idx: number; tag: string }>): Promise<unknown[]> {
+  assertSafeDocxSize(bytes);
+  const cards = docCards(await fromDocx(bytes));
+  return want.map(({ idx, tag }) => {
+    let card = cards[idx];
+    if (!card || (tag && card.tag !== tag)) card = cards.find((c) => c.tag === tag);
+    return card ? placeableCard(card.node).toJSON() : null;
+  });
+}

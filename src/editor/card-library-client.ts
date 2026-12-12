@@ -10,6 +10,7 @@ import { getElectronHost } from './host/index.js';
 import type {
   CardLibraryAddKind,
   CardLibraryAddResult,
+  CardLibraryBuiltInPack,
   CardLibraryCardResult,
   CardLibraryDownloadRequest,
   CardLibraryDownloadResult,
@@ -35,6 +36,12 @@ export interface CardLibraryClient {
   download(req: CardLibraryDownloadRequest): Promise<CardLibraryDownloadResult>;
   /** Stop a download (a source with no cards yet is removed). */
   cancelDownload(sourceId: number): Promise<void>;
+  /** Save dialog, then write every card to one pack file in the
+   *  background (progress in status().export). null: this shell cannot. */
+  exportPack(): Promise<{ started: boolean; note?: string } | null>;
+  cancelExport(): Promise<void>;
+  /** Download the shared pack this build links to (status().builtInPack). */
+  downloadPack(): Promise<{ started: boolean; note?: string }>;
   onChanged(handler: () => void): () => void;
   onStatus(handler: (status: CardLibraryStatus) => void): () => void;
 }
@@ -84,9 +91,26 @@ async function acquire(): Promise<CardLibraryClient | null> {
     window.addEventListener('message', onMessage);
   });
   if (!host.requestCardLibraryPort()) return null;
-  return wrapCardLibraryPort(await portPromise, (kind) => host.cardLibraryAdd(kind), () => {
-    clientPromise = null;
-  });
+  return wrapCardLibraryPort(
+    await portPromise,
+    (kind) => host.cardLibraryAdd(kind),
+    () => {
+      clientPromise = null;
+    },
+    () => host.cardLibraryExport(),
+  );
+}
+
+/** The shared library pack this build links to (size and cards only),
+ *  without starting the library service; null when there is none. */
+export async function builtInCardPack(): Promise<CardLibraryBuiltInPack | null> {
+  const host = getElectronHost();
+  if (!host?.hasCardLibrary?.()) return null;
+  try {
+    return await host.cardLibraryBuiltInPack();
+  } catch {
+    return null;
+  }
 }
 
 /** Wrap a port speaking the service protocol. Exported for tests. */
@@ -94,6 +118,7 @@ export function wrapCardLibraryPort(
   port: MessagePort,
   add: (kind: CardLibraryAddKind) => Promise<CardLibraryAddResult | null> = async () => null,
   onDead: () => void = () => {},
+  exportPack: () => Promise<{ started: boolean; note?: string } | null> = async () => null,
 ): CardLibraryClient {
   let nextId = 1;
   const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }>();
@@ -159,6 +184,9 @@ export function wrapCardLibraryPort(
     add,
     download: (req) => request('download', req, LONG_TIMEOUT_MS),
     cancelDownload: (id) => request('cancelDownload', { id }, LONG_TIMEOUT_MS),
+    exportPack,
+    cancelExport: () => request('cancelExport', {}),
+    downloadPack: () => request('downloadPack', {}, LONG_TIMEOUT_MS),
     onChanged: (h) => {
       changed.add(h);
       return () => changed.delete(h);

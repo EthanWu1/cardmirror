@@ -297,7 +297,9 @@ interface ElectronAPI {
   requestCardLibraryPort?: () => void;
   /** Show the Word files / folder / zip picker and add the picks to the
    *  card library. */
-  cardLibraryAdd?: (kind: 'files' | 'folder' | 'zip') => Promise<{ added: number; errors: string[] }>;
+  cardLibraryAdd?: (kind: 'files' | 'folder' | 'zip' | 'pack') => Promise<{ added: number; errors: string[] }>;
+  cardLibraryExport?: () => Promise<{ started: boolean; note?: string }>;
+  cardLibraryBuiltInPack?: () => Promise<{ sizeBytes: number; cards: number } | null>;
   requestDocHostPort?: () => void;
   writeFileAtPath(
     filePath: string,
@@ -983,10 +985,25 @@ export class ElectronHost implements Host {
   }
 
   /** Show the picker and add the picks; null on shells without it. */
-  async cardLibraryAdd(kind: 'files' | 'folder' | 'zip'): Promise<{ added: number; errors: string[] } | null> {
+  async cardLibraryAdd(kind: 'files' | 'folder' | 'zip' | 'pack'): Promise<{ added: number; errors: string[] } | null> {
     const fn = api().cardLibraryAdd;
     if (typeof fn !== 'function') return null;
     return fn(kind);
+  }
+
+  /** Save dialog, then export the library as a pack; null on shells
+   *  without it. */
+  async cardLibraryExport(): Promise<{ started: boolean; note?: string } | null> {
+    const fn = api().cardLibraryExport;
+    if (typeof fn !== 'function') return null;
+    return fn();
+  }
+
+  /** The shared pack this build links to, or null. */
+  async cardLibraryBuiltInPack(): Promise<{ sizeBytes: number; cards: number } | null> {
+    const fn = api().cardLibraryBuiltInPack;
+    if (typeof fn !== 'function') return null;
+    return fn();
   }
 
   async writeFileAtPath(

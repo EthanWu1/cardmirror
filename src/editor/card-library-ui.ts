@@ -35,6 +35,8 @@ import { resolveBulkDownload } from './card-library-download.js';
 import { caselistSignOut, isCaselistSignedIn, onCaselistSessionChange } from './caselist/caselist-session.js';
 import {
   CARD_LIBRARY_CASELISTS,
+  CARD_LIBRARY_PACK_LABEL,
+  CARD_LIBRARY_SHARED_PACK_LABEL,
   PREVIEW_EMPHASIS,
   PREVIEW_HIGHLIGHT,
   PREVIEW_PARAGRAPH,
@@ -180,7 +182,14 @@ export function sourceStatusText(s: CardLibrarySourceInfo, paused: boolean): str
     if (d && d.total > 0) return `Downloading ${Math.floor((100 * d.got) / d.total)}% (${sizeText(d.got)} of ${sizeText(d.total)})`;
     return d && d.got > 0 ? `Downloading (${sizeText(d.got)})` : 'Downloading…';
   }
-  if (s.status === 'copying') return 'Copying the zip…';
+  if (s.status === 'copying') return s.kind === 'pack' ? 'Copying the pack…' : 'Copying the zip…';
+  if (s.status === 'checking') return 'Checking the pack…';
+  if (s.kind === 'pack') {
+    const made = s.created ? ` · made ${s.created.slice(0, 10)}` : '';
+    if (s.status === 'done') return `${plural(s.cards, 'card')}${made}`;
+    if (paused) return `Paused at ${plural(s.cards, 'card')}`;
+    return s.status === 'queued' && s.filesDone === 0 ? 'Waiting to be read' : `Reading: ${plural(s.cards, 'card')}`;
+  }
   const failed = s.filesFailed > 0 ? ` (${plural(s.filesFailed, 'file')} could not be read)` : '';
   if (s.status === 'done') return `${plural(s.cards, 'card')} from ${plural(s.files, 'Word file')}${failed}`;
   const progress = `${s.filesDone.toLocaleString()} of ${plural(s.files, 'file')}, ${plural(s.cards, 'card')}`;
@@ -527,7 +536,20 @@ export function mountCardLibrarySources(deps: CardLibraryUiDeps = {}): CardLibra
   caselistMessage.setAttribute('aria-live', 'polite');
   caselists.append(caselistHead, caselistNote, caselistRows, caselistMessage);
 
-  section.append(note, addRow, caselists, summary, list);
+  // Library packs: the shared library this build links to (only when it
+  // links to one), and Export / Import of a .cmpack.
+  const packs = el('div', 'pmd-card-library-packs');
+  const sharedRow = el('div', 'pmd-card-library-pack-row pmd-card-library-shared');
+  const packRow = el('div', 'pmd-card-library-pack-row pmd-card-library-pack');
+  const packMessage = el('div', 'pmd-card-library-pack-message');
+  packMessage.setAttribute('aria-live', 'polite');
+  packs.append(sharedRow, packRow, packMessage);
+  const sayPack = (msg: string, error = false): void => {
+    packMessage.textContent = msg;
+    packMessage.classList.toggle('pmd-card-library-status-error', error && !!msg);
+  };
+
+  section.append(note, addRow, caselists, packs, summary, list);
 
   let alive = true;
   let paused = false;
@@ -641,10 +663,98 @@ export function mountCardLibrarySources(deps: CardLibraryUiDeps = {}): CardLibra
     }
   }
 
+  function renderPacks(): void {
+    const st = last;
+    // The shared library: only when this build links to one.
+    sharedRow.replaceChildren();
+    const bp = st?.builtInPack;
+    sharedRow.hidden = !bp;
+    if (bp && st) {
+      const mine = st.sources.filter((s) => s.kind === 'pack' && s.builtIn);
+      const active = mine.find((s) => s.status === 'downloading' || s.status === 'checking' || s.status === 'copying');
+      const failed = mine.find((s) => s.status === 'error');
+      const have = mine.find((s) => s.status === 'done' || s.status === 'indexing' || s.status === 'queued');
+      const text = el('div', 'pmd-card-library-source-text');
+      const size = bp.sizeBytes > 0 ? sizeText(bp.sizeBytes) : '';
+      const cards = bp.cards > 0 ? plural(bp.cards, 'card') : '';
+      const what = [cards, size].filter(Boolean).join(', ');
+      const state = active
+        ? sourceStatusText(active, paused)
+        : failed
+          ? sourceStatusText(failed, paused)
+          : have
+            ? sourceStatusText(have, paused)
+            : `A ready-made card library${what ? ` (${what})` : ''}, downloaded from Google Drive and checked before it is read.`;
+      text.append(el('div', 'pmd-card-library-source-label', CARD_LIBRARY_SHARED_PACK_LABEL), el('div', 'pmd-card-library-source-status', state));
+      if (!active && failed) sharedRow.classList.add('pmd-card-library-source-error');
+      else sharedRow.classList.remove('pmd-card-library-source-error');
+      const actions = el('div', 'pmd-card-library-caselist-actions');
+      if (active && active.status === 'downloading') {
+        actions.append(
+          btn('pmd-route-cancel pmd-card-library-shared-cancel', 'Cancel', () => {
+            void getClient().then((c) => c?.cancelDownload(active.id).then(refresh));
+          }),
+        );
+      } else if (!active) {
+        const label = have ? 'Download again' : failed ? 'Try again' : 'Download';
+        actions.append(
+          btn(`${have ? 'pmd-route-cancel' : 'pmd-text-prompt-ok'} pmd-card-library-shared-download`, label, () => {
+            void getClient().then(async (c) => {
+              if (!c) return;
+              const r = await c.downloadPack().catch((err: unknown) => ({ started: false, note: err instanceof Error ? err.message : String(err) }));
+              sayPack(r.started ? '' : (r.note ?? ''), !r.started);
+              refresh();
+            });
+          }),
+        );
+      }
+      sharedRow.append(text, actions);
+    }
+    // Export / Import.
+    packRow.replaceChildren();
+    const ex = st?.export;
+    const text = el('div', 'pmd-card-library-source-text');
+    let state = 'Export writes every card in the library, with its highlighting and underlining, to one .cmpack file to share. Import adds one someone shared (a newer pack replaces the older one).';
+    if (ex?.state === 'running') {
+      state = `Exporting ${ex.fileName}: ${ex.filesDone.toLocaleString()} of ${plural(ex.files, 'file')}, ${plural(ex.cards, 'card')}`;
+    } else if (ex?.state === 'done') {
+      state = `Exported ${plural(ex.cards, 'card')} to ${ex.fileName} (${sizeText(ex.bytes)})${ex.skipped > 0 ? `; ${plural(ex.skipped, 'card')} could not be read again` : ''}.`;
+    } else if (ex?.state === 'error') {
+      state = ex.error ?? 'The export stopped.';
+    } else if (ex?.state === 'cancelled') {
+      state = 'Export cancelled.';
+    }
+    text.append(el('div', 'pmd-card-library-source-label', CARD_LIBRARY_PACK_LABEL), el('div', 'pmd-card-library-source-status', state));
+    packRow.classList.toggle('pmd-card-library-source-error', ex?.state === 'error');
+    const actions = el('div', 'pmd-card-library-caselist-actions');
+    if (ex?.state === 'running') {
+      actions.append(
+        btn('pmd-route-cancel pmd-card-library-export-cancel', 'Cancel', () => {
+          void getClient().then((c) => c?.cancelExport().then(refresh));
+        }),
+      );
+    } else {
+      const exportBtn = btn('pmd-route-cancel pmd-card-library-export', 'Export…', () => {
+        void getClient().then(async (c) => {
+          if (!c) return;
+          const r = await c.exportPack().catch((err: unknown) => ({ started: false, note: err instanceof Error ? err.message : String(err) }));
+          if (r && !r.started && r.note) sayPack(r.note, true);
+          else sayPack('');
+          refresh();
+        });
+      });
+      exportBtn.disabled = !st || st.unique === 0;
+      actions.append(exportBtn);
+    }
+    actions.append(btn('pmd-route-cancel pmd-card-library-import', 'Import…', () => add('pack')));
+    packRow.append(text, actions);
+  }
+
   function renderSource(s: CardLibrarySourceInfo): HTMLElement {
     const li = el('li', 'pmd-card-library-source');
     const text = el('div', 'pmd-card-library-source-text');
-    const kind = s.kind === 'folder' ? 'Folder' : s.kind === 'zip' ? 'Zip' : s.kind === 'caselist' ? 'openCaselist' : 'Files';
+    const kind =
+      s.kind === 'folder' ? 'Folder' : s.kind === 'zip' ? 'Zip' : s.kind === 'caselist' ? 'openCaselist' : s.kind === 'pack' ? (s.builtIn ? 'Shared' : (s.fileName ?? 'Pack')) : 'Files';
     text.append(el('div', 'pmd-card-library-source-label', s.label), el('div', 'pmd-card-library-source-status', `${kind} · ${sourceStatusText(s, paused)}`));
     if (s.status === 'error' || s.status === 'needs-update') li.classList.add('pmd-card-library-source-error');
     const remove = btn('pmd-route-cancel pmd-card-library-remove', 'Remove', () => {
@@ -655,7 +765,9 @@ export function mountCardLibrarySources(deps: CardLibraryUiDeps = {}): CardLibra
             ? 'Its cards leave the library and the library’s copy of the zip is deleted. Your original zip is not touched.'
             : s.kind === 'caselist'
               ? 'Its cards leave the library and the downloaded bulk zip is deleted.'
-              : 'Its cards leave the library. Your Word files are not touched.',
+              : s.kind === 'pack'
+                ? 'Its cards leave the library and the library’s copy of the pack is deleted.'
+                : 'Its cards leave the library. Your Word files are not touched.',
         confirmLabel: 'Remove',
         danger: true,
       }).then((ok) => {
@@ -671,6 +783,7 @@ export function mountCardLibrarySources(deps: CardLibraryUiDeps = {}): CardLibra
     last = st;
     paused = st.paused;
     renderCaselists();
+    renderPacks();
     pauseBtn.textContent = st.paused ? 'Resume' : 'Pause';
     pauseBtn.hidden = st.sources.length === 0;
     rebuildBtn.hidden = st.sources.length === 0;
@@ -703,6 +816,7 @@ export function mountCardLibrarySources(deps: CardLibraryUiDeps = {}): CardLibra
     if (alive) renderCaselists();
   });
   renderCaselists();
+  renderPacks();
   refresh();
 
   return {

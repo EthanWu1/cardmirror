@@ -44,7 +44,7 @@ import {
   nativeImage,
 } from 'electron';
 import { decideNavigation, decideWindowOpen } from './navigation-guard.js';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { autoUpdater } from 'electron-updater';
 import { bundlePathFromExe, launchSwapHelper, macBundleSelfUpdatable } from './mac-swap-update.js';
 import { registerVoiceIpc } from './voice/ipc';
@@ -1558,6 +1558,7 @@ ipcMain.on('host:file-index-port', (event) => {
 let cardLibraryService: Electron.UtilityProcess | null = null;
 let cardLibraryReq = 0;
 const cardLibraryWaiters = new Map<number, (r: { added: number; errors: string[] }) => void>();
+const cardLibraryExportWaiters = new Map<number, (r: { started: boolean; note?: string }) => void>();
 
 function ensureCardLibraryService(): Electron.UtilityProcess {
   if (cardLibraryService) return cardLibraryService;
@@ -1565,8 +1566,15 @@ function ensureCardLibraryService(): Electron.UtilityProcess {
     serviceName: 'cardmirror-card-library',
     env: { ...process.env, CM_CARD_LIBRARY_DATA_DIR: app.getPath('userData') },
   });
-  svc.on('message', (msg: { type?: string; reqId?: number; added?: number; errors?: string[] }) => {
-    if (msg?.type !== 'addPathsResult' || typeof msg.reqId !== 'number') return;
+  svc.on('message', (msg: { type?: string; reqId?: number; added?: number; errors?: string[]; started?: boolean; note?: string }) => {
+    if (typeof msg?.reqId !== 'number') return;
+    if (msg.type === 'exportPackResult') {
+      const done = cardLibraryExportWaiters.get(msg.reqId);
+      cardLibraryExportWaiters.delete(msg.reqId);
+      done?.({ started: msg.started === true, ...(typeof msg.note === 'string' ? { note: msg.note } : {}) });
+      return;
+    }
+    if (msg.type !== 'addPathsResult') return;
     const done = cardLibraryWaiters.get(msg.reqId);
     cardLibraryWaiters.delete(msg.reqId);
     done?.({ added: Number(msg.added) || 0, errors: Array.isArray(msg.errors) ? msg.errors.map(String) : [] });
@@ -1575,6 +1583,8 @@ function ensureCardLibraryService(): Electron.UtilityProcess {
     if (cardLibraryService === svc) cardLibraryService = null;
     for (const [, done] of cardLibraryWaiters) done({ added: 0, errors: ['The card library stopped. Try again.'] });
     cardLibraryWaiters.clear();
+    for (const [, done] of cardLibraryExportWaiters) done({ started: false, note: 'The card library stopped. Try again.' });
+    cardLibraryExportWaiters.clear();
   });
   cardLibraryService = svc;
   return svc;
@@ -1590,11 +1600,24 @@ ipcMain.handle('host:card-library-add', async (event, kind: unknown) => {
   const win = ownerWindow(event.sender);
   const folder = kind === 'folder';
   const zip = kind === 'zip';
+  const pack = kind === 'pack';
   const result = await dialog.showOpenDialog(win ?? new BrowserWindow({ show: false }), {
-    title: folder ? 'Add folders of Word files to the card library' : zip ? 'Add zips of Word files to the card library' : 'Add Word files to the card library',
+    title: folder
+      ? 'Add folders of Word files to the card library'
+      : zip
+        ? 'Add zips of Word files to the card library'
+        : pack
+          ? 'Import a library pack'
+          : 'Add Word files to the card library',
     defaultPath: app.getPath('documents'),
-    properties: folder ? ['openDirectory', 'multiSelections'] : ['openFile', 'multiSelections'],
-    filters: folder ? [] : zip ? [{ name: 'Zip files', extensions: ['zip'] }] : [{ name: 'Word documents', extensions: ['docx'] }],
+    properties: folder ? ['openDirectory', 'multiSelections'] : pack ? ['openFile'] : ['openFile', 'multiSelections'],
+    filters: folder
+      ? []
+      : zip
+        ? [{ name: 'Zip files', extensions: ['zip'] }]
+        : pack
+          ? [{ name: 'CardMirror library packs', extensions: ['cmpack'] }]
+          : [{ name: 'Word documents', extensions: ['docx'] }],
   });
   if (result.canceled || result.filePaths.length === 0) return { added: 0, errors: [] };
   const reqId = ++cardLibraryReq;
@@ -1602,6 +1625,40 @@ ipcMain.handle('host:card-library-add', async (event, kind: unknown) => {
     cardLibraryWaiters.set(reqId, resolve);
     ensureCardLibraryService().postMessage({ type: 'addPaths', reqId, paths: result.filePaths });
   });
+});
+
+// Export the library to one pack file: the path comes from this save
+// dialog only; the service writes it in the background.
+ipcMain.handle('host:card-library-export', async (event) => {
+  const win = ownerWindow(event.sender);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const result = await dialog.showSaveDialog(win ?? new BrowserWindow({ show: false }), {
+    title: 'Export the card library as a pack',
+    defaultPath: path.join(app.getPath('documents'), `CardMirror library ${stamp}.cmpack`),
+    filters: [{ name: 'CardMirror library packs', extensions: ['cmpack'] }],
+  });
+  if (result.canceled || !result.filePath) return { started: false };
+  const file = result.filePath.toLowerCase().endsWith('.cmpack') ? result.filePath : `${result.filePath}.cmpack`;
+  const reqId = ++cardLibraryReq;
+  return new Promise<{ started: boolean; note?: string }>((resolve) => {
+    cardLibraryExportWaiters.set(reqId, resolve);
+    ensureCardLibraryService().postMessage({ type: 'exportPack', reqId, path: file });
+  });
+});
+
+// Whether this build links to a shared library pack (dist/card-pack-info.json,
+// written by the service build; it never holds the link itself).
+let cardPackInfo: { sizeBytes: number; cards: number } | null | undefined;
+ipcMain.handle('host:card-library-built-in-pack', () => {
+  if (cardPackInfo !== undefined) return cardPackInfo;
+  cardPackInfo = null;
+  try {
+    const raw = JSON.parse(readFileSync(path.join(__dirname, 'card-pack-info.json'), 'utf8')) as { sizeBytes?: unknown; cards?: unknown } | null;
+    if (raw && typeof raw === 'object') cardPackInfo = { sizeBytes: Number(raw.sizeBytes) || 0, cards: Number(raw.cards) || 0 };
+  } catch {
+    /* no file: no shared pack */
+  }
+  return cardPackInfo;
 });
 
 // ── Document host (documents shown in more than one window) ─────────

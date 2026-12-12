@@ -196,6 +196,36 @@
   display: none;
 }
 
+/* Library packs: the shared library and Export / Import. */
+.pmd-card-library-packs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--pmd-c-border-soft, var(--pmd-c-border));
+  border-radius: 6px;
+}
+.pmd-card-library-pack-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3rem 0.2rem;
+}
+.pmd-card-library-pack-row[hidden] {
+  display: none;
+}
+.pmd-card-library-shared:not([hidden]) + .pmd-card-library-pack {
+  border-top: 1px solid var(--pmd-c-border-soft, var(--pmd-c-border));
+}
+.pmd-card-library-pack-message {
+  color: var(--pmd-c-text-muted);
+  font-size: 0.85rem;
+}
+.pmd-card-library-pack-message:empty {
+  display: none;
+}
+
 /* openCaselist sign-in (caselist-signin.ts). */
 .pmd-caselist-dialog {
   width: min(32rem, calc(100vw - 2rem));

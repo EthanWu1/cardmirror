@@ -24,6 +24,39 @@ buildSync({
   logLevel: 'warning',
 });
 
+// The shared library pack link (apps/desktop/card-pack.json, gitignored)
+// is baked into the service bundle only; nothing is written to src/, so
+// the link never lands in git. No file, or no url: no built-in pack.
+function cardPackDefine() {
+  const fs = require('fs');
+  const file = path.join(__dirname, '..', 'card-pack.json');
+  let pack = null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (parsed && typeof parsed.url === 'string' && parsed.url.trim()) {
+      // Without the sha256 a swapped Drive file would be accepted.
+      if (typeof parsed.sha256 !== 'string' || !/^[0-9a-f]{64}$/i.test(parsed.sha256.trim())) {
+        throw new Error('card-pack.json needs "sha256" (the .card-pack.json written by Export has it)');
+      }
+      pack = {
+        url: parsed.url.trim(),
+        sizeBytes: Number(parsed.sizeBytes) || 0,
+        cards: Number(parsed.cards) || 0,
+        sha256: parsed.sha256.trim().toLowerCase(),
+      };
+    }
+  } catch (err) {
+    if (err && err.code !== 'ENOENT') throw new Error(`card-pack.json could not be read: ${err.message}`);
+  }
+  console.log(`[build-service] card library pack link: ${pack ? 'built in' : 'none'}`);
+  // Main reads this (no link in it) to know, without starting the
+  // service, whether to offer the pack at first run.
+  const info = path.join(__dirname, '..', 'dist', 'card-pack-info.json');
+  fs.mkdirSync(path.dirname(info), { recursive: true });
+  fs.writeFileSync(info, JSON.stringify(pack ? { sizeBytes: pack.sizeBytes, cards: pack.cards } : null));
+  return { __CM_CARD_PACK__: JSON.stringify(pack) };
+}
+
 // The card library service (utilityProcess entry): reads the user's own
 // Word files with the app's importer from src/, so it is bundled too.
 buildSync({
@@ -32,6 +65,7 @@ buildSync({
   platform: 'node',
   format: 'cjs',
   outfile: path.join(__dirname, '..', 'dist', 'card-library-service.cjs'),
+  define: cardPackDefine(),
   logLevel: 'warning',
 });
 

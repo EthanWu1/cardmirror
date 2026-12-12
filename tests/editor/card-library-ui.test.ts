@@ -138,6 +138,17 @@ function fakeClient(opts: { hits?: CardLibraryHit[]; status?: CardLibraryStatus 
     cancelDownload: async (id) => {
       calls.push(`cancelDownload ${id}`);
     },
+    exportPack: async () => {
+      calls.push('exportPack');
+      return { started: true };
+    },
+    cancelExport: async () => {
+      calls.push('cancelExport');
+    },
+    downloadPack: async () => {
+      calls.push('downloadPack');
+      return { started: true };
+    },
     onChanged: () => () => {},
     onStatus: () => () => {},
   };

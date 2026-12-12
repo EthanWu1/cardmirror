@@ -15,7 +15,8 @@
  *   CM_CARD_LIBRARY_DATA_DIR  userData
  */
 
-import { createCardLibraryCore } from './core.js';
+import { createCardLibraryCore, parseBuiltInPack } from './core.js';
+import { BUILT_IN_CARD_PACK } from './card-pack-build.js';
 
 interface PortLike {
   on(event: 'message', handler: (e: { data: unknown; ports: PortLike[] }) => void): void;
@@ -49,6 +50,7 @@ const core = createCardLibraryCore({
   dataDir,
   onChanged: () => broadcast({ push: 'changed' }),
   onStatus: (status) => broadcast({ push: 'status', status }),
+  builtInPack: parseBuiltInPack(BUILT_IN_CARD_PACK),
 });
 
 interface Request {
@@ -85,6 +87,12 @@ function wirePort(port: PortLike): void {
         });
       case 'cancelDownload':
         return core.cancelDownload(Number(a['id']));
+      case 'downloadPack':
+        // Only the link built into this copy; a renderer cannot name one.
+        return core.downloadPack();
+      case 'cancelExport':
+        core.cancelExport();
+        return null;
       case 'remove':
         return core.remove(Number(a['id']));
       case 'rebuild':
@@ -120,6 +128,14 @@ parentPort.on('message', (e) => {
       .then((r) => parentPort.postMessage({ type: 'addPathsResult', reqId: msg.reqId, ...r }))
       .catch((err) =>
         parentPort.postMessage({ type: 'addPathsResult', reqId: msg.reqId, added: 0, errors: [err instanceof Error ? err.message : String(err)] }),
+      );
+  } else if (msg?.type === 'exportPack' && typeof (msg as { path?: unknown }).path === 'string') {
+    // The save path comes only from main's save dialog.
+    void core
+      .exportPack((msg as { path: string }).path)
+      .then((r) => parentPort.postMessage({ type: 'exportPackResult', reqId: msg.reqId, ...r }))
+      .catch((err) =>
+        parentPort.postMessage({ type: 'exportPackResult', reqId: msg.reqId, started: false, note: err instanceof Error ? err.message : String(err) }),
       );
   }
 });
