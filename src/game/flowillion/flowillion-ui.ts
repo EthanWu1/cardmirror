@@ -107,7 +107,7 @@ function distributionChart(bins: readonly number[], score: number, population: n
   const y = points[Math.min(points.length - 1, Math.max(0, Math.round((score / 700) * (points.length - 1))))]![1];
   const ticks = Array.from({ length: 8 }, (_, i) => `<path d="M${i * 80} 140v6" stroke="#7d93b855"/><text x="${i * 80}" y="161" text-anchor="middle" fill="#7d93b8" font-size="12">${i * 100}</text>`).join('');
   const label = population ? `Your score against ${population} earlier rides` : 'Your score on a zero to 700 axis';
-  return `<svg viewBox="0 0 560 174" role="img" aria-label="${label}"><path d="${path} L560,140 L0,140 Z" fill="#4de3ff25"/><path d="${path}" fill="none" stroke="#4de3ff" stroke-width="2.4"/><path d="M0 140H560" stroke="#7d93b855"/>${ticks}<path d="M${x} 140V${y}" stroke="#ff5d8f" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4" fill="#ff5d8f"/><text x="${Math.max(12, Math.min(548, x))}" y="173" text-anchor="middle" fill="#ff5d8f" font-size="12" letter-spacing="2">YOU</text></svg>`;
+  return `<svg viewBox="0 0 560 174" role="img" aria-label="${label}"><path d="${path} L560,140 L0,140 Z" fill="#ffb85c25"/><path d="${path}" fill="none" stroke="#ffb85c" stroke-width="2.4"/><path d="M0 140H560" stroke="#7d93b855"/>${ticks}<path d="M${x} 140V${y}" stroke="#ff9a52" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4" fill="#ff9a52"/><text x="${Math.max(12, Math.min(548, x))}" y="173" text-anchor="middle" fill="#ff9a52" font-size="12" letter-spacing="2">YOU</text></svg>`;
 }
 
 export interface FlowillionDeps {

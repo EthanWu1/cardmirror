@@ -462,7 +462,7 @@ export class Train {
 
   private moon(c: Ctx): void {
     const l = this.layout();
-    const x = px(this.w - l.rail - Math.min(170, this.w * 0.12)), y = px(Math.max(70, this.hy * 0.16));
+    const x = px(this.w - l.rail - Math.min(170, this.w * 0.12) - (l.mobile ? 30 : 0)), y = px(l.mobile ? 150 : Math.max(70, this.hy * 0.16));
     for (const [r, a] of [[70, 0.04], [50, 0.06], [36, 0.09]] as const) {
       c.fillStyle = `rgba(255,243,212,${a})`;
       this.disc(c, x, y, r);
