@@ -2992,7 +2992,7 @@ if (cardMenuBtn) {
   cardMenuBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     // Sections are kept alphabetical by title — Condense, Excerpt,
-    // Highlighting. All items route through `getRibbonCommand` so a
+    // Highlighting, Library (desktop). All items route through `getRibbonCommand` so a
     // user-bound key fires the same code path as clicking the menu.
     openDocMenu(cardMenuBtn, view, [
       {
@@ -3052,6 +3052,14 @@ if (cardMenuBtn) {
           },
         ],
       },
+      ...(getElectronHost()?.hasCardLibrary?.()
+        ? [
+            {
+              title: 'Library',
+              items: [{ label: 'Card Library…', commandId: 'cardLibrary' as const, run: () => runRibbon('cardLibrary') }],
+            },
+          ]
+        : []),
     ]);
   });
 }

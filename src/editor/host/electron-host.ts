@@ -293,6 +293,11 @@ interface ElectronAPI {
    *  arrives via the `cardmirror:file-index-port` window message (see
    *  file-search-client.ts). Optional: older shells lack the service. */
   requestFileIndexPort?: () => void;
+  /** Same, for the card library service (`cardmirror:card-library-port`). */
+  requestCardLibraryPort?: () => void;
+  /** Show the Word files / folder / zip picker and add the picks to the
+   *  card library. */
+  cardLibraryAdd?: (kind: 'files' | 'folder' | 'zip') => Promise<{ added: number; errors: string[] }>;
   requestDocHostPort?: () => void;
   writeFileAtPath(
     filePath: string,
@@ -962,6 +967,26 @@ export class ElectronHost implements Host {
     if (typeof fn !== 'function') return false;
     fn();
     return true;
+  }
+
+  /** Does this shell have the card library service? */
+  hasCardLibrary(): boolean {
+    return typeof api().requestCardLibraryPort === 'function';
+  }
+
+  /** Kick the card-library-port hand-off; false on shells without it. */
+  requestCardLibraryPort(): boolean {
+    const fn = api().requestCardLibraryPort;
+    if (typeof fn !== 'function') return false;
+    fn();
+    return true;
+  }
+
+  /** Show the picker and add the picks; null on shells without it. */
+  async cardLibraryAdd(kind: 'files' | 'folder' | 'zip'): Promise<{ added: number; errors: string[] } | null> {
+    const fn = api().cardLibraryAdd;
+    if (typeof fn !== 'function') return null;
+    return fn(kind);
   }
 
   async writeFileAtPath(

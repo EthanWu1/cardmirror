@@ -72,6 +72,8 @@ export function isRibbonCommandAvailable(id: RibbonCommandId): boolean {
   if (isLiteBuild() && AI_COMMANDS.has(id)) return false;
   if (FLOW_COMMANDS.has(id)) return isWindowsHost();
   if (id === 'toggleVoice' || id === 'calibrateVoice') return getElectronHost() !== null;
+  // The card library is a desktop service (it reads Word files on disk).
+  if (id === 'cardLibrary') return getElectronHost()?.hasCardLibrary?.() ?? false;
   // The dev console is Chromium DevTools via the Electron host; on the
   // web the browser's own DevTools exist and we can't open them anyway.
   if (id === 'openDevConsole') return getElectronHost() !== null;
