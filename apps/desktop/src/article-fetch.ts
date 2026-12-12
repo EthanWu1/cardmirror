@@ -163,14 +163,15 @@ function v6Public(ip: string): boolean {
   if (zeroTo(5) && g[5] === 0xffff) return v4Public(embeddedV4(g[6]!, g[7]!));
   // 64:ff9b::/96 NAT64.
   if (g[0] === 0x64 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) return v4Public(embeddedV4(g[6]!, g[7]!));
+  // 64:ff9b:1::/48 local-use NAT64 (RFC 8215): translates to private IPv4s.
+  if (g[0] === 0x64 && g[1] === 0xff9b && g[2] === 1) return false;
   // 2002::/16 6to4: the IPv4 sits in groups 1-2.
   if (g[0] === 0x2002) return v4Public(embeddedV4(g[1]!, g[2]!));
-  const first = g[0]!;
-  if ((first & 0xfe00) === 0xfc00) return false; // fc00::/7 unique local
-  if ((first & 0xffc0) === 0xfe80) return false; // fe80::/10 link-local
-  if ((first & 0xffc0) === 0xfec0) return false; // fec0::/10 site-local
-  if ((first & 0xff00) === 0xff00) return false; // ff00::/8 multicast
-  return true;
+  // 2001::/32 Teredo (tunnels to an embedded IPv4), 2001:db8::/32 documentation.
+  if (g[0] === 0x2001 && (g[1] === 0 || g[1] === 0x0db8)) return false;
+  // Anything outside 2000::/3 global unicast is not public: this covers
+  // unique local, link-local, site-local, multicast and every reserved block.
+  return (g[0]! & 0xe000) === 0x2000;
 }
 
 /** True only for a globally routable unicast address. */
