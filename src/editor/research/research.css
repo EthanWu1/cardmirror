@@ -1,0 +1,855 @@
+/* Research panel (research-ui.ts). Rides the shared route-dialog surface,
+   spacing and buttons from style.css; only the search row, the filter bar
+   and the result list are its own. Width is set through --pmd-dialog-max-w
+   (the layout guard's contract).
+
+   A row reads like an entry in a reading list: the title, one meta line,
+   one reasons line. Its one action sits at the right and stays quiet until
+   the row is hovered or focused; everything else is in the row's ⋯ menu. */
+.pmd-research-dialog {
+  --pmd-dialog-max-w: 58rem;
+  --pmd-research-rule: color-mix(in srgb, var(--pmd-c-dialog-border) 60%, transparent);
+  --pmd-research-chip-h: 1.7rem;
+  /* The panel's own names for the app's tokens (style.css). */
+  --pmd-c-dialog-bg: var(--pmd-c-bg);
+  --pmd-c-dialog-bg-strong: var(--pmd-c-bg-soft);
+  --pmd-c-dialog-border: var(--pmd-c-border);
+  --pmd-c-dialog-button: var(--pmd-c-surface);
+  --pmd-c-dialog-button-border: var(--pmd-c-border);
+  --pmd-c-dialog-control: var(--pmd-c-surface);
+  --pmd-c-dialog-control-text: var(--pmd-c-text);
+  --pmd-c-dialog-hover: var(--pmd-c-hover);
+  --pmd-c-dialog-muted: var(--pmd-c-text-muted);
+  --pmd-c-dialog-text: var(--pmd-c-text);
+  --pmd-c-accent-fill: var(--pmd-c-accent);
+  --pmd-c-accent-fill-hover: var(--pmd-c-accent-hover);
+  --pmd-dialog-pad: 1.25rem;
+  --pmd-fs-xs: 0.72rem;
+  --pmd-fs-sm: 0.8rem;
+  --pmd-fs-md: 0.9rem;
+  --pmd-fs-lg: 1rem;
+  --pmd-radius-xs: 3px;
+  --pmd-radius-sm: 4px;
+  --pmd-radius-md: 6px;
+  --pmd-radius-lg: 8px;
+  --pmd-radius-pill: 999px;
+  width: 58rem;
+  max-width: calc(100vw - 2rem);
+  height: min(52rem, calc(100vh - 4rem));
+  /* A column: the Close row sits at the bottom edge (no empty band under
+     it when the results are short) and nothing in it shrinks. */
+  display: flex;
+  flex-direction: column;
+}
+.pmd-research-dialog > * {
+  flex-shrink: 0;
+}
+.pmd-route-dialog.pmd-research-dialog > .pmd-text-prompt-buttons {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  /* A rule instead of the offset shadow: it marks where the cards scroll
+     under the row, and the row covers no more than its own height. */
+  border-top: 1px solid var(--pmd-c-dialog-border);
+  box-shadow: 0 var(--pmd-dialog-pad, 1.5rem) 0 0 var(--pmd-c-dialog-bg);
+}
+.pmd-research-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+.pmd-research-dialog .pmd-research-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--pmd-fs-md);
+  padding: 0.35rem 0.55rem;
+}
+.pmd-research-search-btn {
+  flex: 0 0 auto;
+}
+
+/* ---- the bar: Sources | Cards, then the filters, the count at the right */
+.pmd-research-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  margin-top: -0.2rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--pmd-research-rule);
+}
+.pmd-research-filters {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.pmd-research-filters[hidden] {
+  display: none;
+}
+.pmd-research-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* The select's own label stays for screen readers; the chip shows the value. */
+.pmd-research-filter-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pmd-research-chips {
+  display: contents;
+}
+
+/* Every filter is the same small chip: a select, a toggle, or a menu. */
+.pmd-research-select,
+.pmd-research-chip {
+  height: var(--pmd-research-chip-h);
+  padding: 0 0.7rem;
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-pill, 999px);
+  background: transparent;
+  color: var(--pmd-c-dialog-muted);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.pmd-research-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1.55rem;
+}
+.pmd-research-select option {
+  background: var(--pmd-c-dialog-control);
+  color: var(--pmd-c-dialog-control-text);
+}
+/* The ▾ of a select chip and of the kinds chip. */
+.pmd-research-filter::after,
+.pmd-research-select-chip::after {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.12rem) rotate(45deg);
+  opacity: 0.7;
+}
+.pmd-research-filter::after {
+  position: absolute;
+  right: 0.7rem;
+  color: var(--pmd-c-dialog-muted);
+  pointer-events: none;
+}
+.pmd-research-select-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pmd-research-select:hover,
+.pmd-research-chip:hover {
+  color: var(--pmd-c-dialog-text);
+  border-color: var(--pmd-c-dialog-button-border);
+  background: var(--pmd-c-dialog-hover);
+}
+/* A filter that narrows the list: it says so in the accent. */
+.pmd-research-filter-set.pmd-research-filter::after {
+  color: var(--pmd-c-accent);
+}
+.pmd-research-filter-set .pmd-research-select,
+.pmd-research-chip.pmd-research-filter-set,
+.pmd-research-free[aria-pressed='true'] {
+  color: var(--pmd-c-accent);
+  border-color: color-mix(in srgb, var(--pmd-c-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--pmd-c-accent) 10%, transparent);
+}
+.pmd-research-select:disabled,
+.pmd-research-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The count (or "Searching…"): quiet, at the right end of the bar. */
+.pmd-research-bar .pmd-research-status {
+  margin-left: auto;
+  font-size: var(--pmd-fs-xs, 0.72rem);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pmd-research-bar .pmd-research-status-error {
+  flex: 1 1 100%;
+  margin-left: 0;
+  white-space: normal;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+}
+
+.pmd-research-status {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  line-height: 1.4;
+}
+.pmd-research-status:empty,
+.pmd-research-notes:empty,
+.pmd-research-foot:empty {
+  display: none;
+}
+.pmd-research-status-error {
+  color: var(--pmd-c-danger, #b3261e);
+}
+.pmd-research-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.pmd-research-note {
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  color: color-mix(in srgb, var(--pmd-c-warning) 75%, var(--pmd-c-dialog-text));
+}
+
+.pmd-research-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+}
+.pmd-research-crumb[hidden] {
+  display: none;
+}
+.pmd-research-crumb-text {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- the list */
+.pmd-research-results {
+  list-style: none;
+  margin: 0 -0.55rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+.pmd-research-result {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  row-gap: 0.2rem;
+  align-items: start;
+  padding: 0.7rem 0.55rem 0.75rem;
+  border-radius: var(--pmd-radius-md, 6px);
+  min-width: 0;
+  transition: background-color 120ms ease;
+}
+/* A hairline between rows, inset to the text; a hovered row drops the lines
+   above and below it so its tint reads as one shape. */
+.pmd-research-result + .pmd-research-result::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0.55rem;
+  right: 0.55rem;
+  height: 1px;
+  background: var(--pmd-research-rule);
+}
+.pmd-research-result:is(:hover, :focus-within, .pmd-research-menu-open) {
+  background: var(--pmd-c-dialog-hover);
+}
+.pmd-research-result:is(:hover, :focus-within, .pmd-research-menu-open)::before,
+.pmd-research-result:is(:hover, :focus-within, .pmd-research-menu-open) + .pmd-research-result::before {
+  display: none;
+}
+.pmd-research-result > * {
+  grid-column: 1;
+  min-width: 0;
+}
+.pmd-research-result > .pmd-research-actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+/* Panels, previews and the whole author list use the full width. */
+.pmd-research-result > :is(.pmd-research-more, .pmd-research-authors-full, .pmd-research-snippet) {
+  grid-column: 1 / -1;
+}
+
+.pmd-research-title {
+  font-size: var(--pmd-fs-lg, 0.95rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--pmd-c-dialog-text);
+  overflow-wrap: anywhere;
+}
+/* A title that opens the source: plain text until pointed at. */
+.pmd-research-title-link {
+  justify-self: start;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 120ms ease;
+}
+.pmd-research-title-link:hover {
+  text-decoration-color: color-mix(in srgb, var(--pmd-c-dialog-text) 55%, transparent);
+}
+
+/* One line: tags, the lead author (clipped), "more". */
+.pmd-research-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  line-height: 1.4;
+}
+.pmd-research-meta > * {
+  flex: 0 0 auto;
+}
+.pmd-research-authors {
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  line-height: 1.4;
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-research-meta > .pmd-research-authors {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmd-research-authors-full {
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  line-height: 1.5;
+  color: var(--pmd-c-dialog-muted);
+  overflow-wrap: anywhere;
+  padding: 0.15rem 0 0.1rem 0.7rem;
+  border-left: 2px solid var(--pmd-research-rule);
+}
+.pmd-research-authors-full[hidden] {
+  display: none;
+}
+.pmd-research-why {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.pmd-research-why[title] {
+  cursor: help;
+}
+
+/* "more" / "less": a small inline toggle. */
+.pmd-research-more-toggle {
+  padding: 0 0.15rem;
+  border: none;
+  border-radius: var(--pmd-radius-xs, 2px);
+  background: none;
+  color: var(--pmd-c-accent);
+  font: inherit;
+  font-size: var(--pmd-fs-xs, 0.72rem);
+  cursor: pointer;
+}
+.pmd-research-more-toggle:hover {
+  text-decoration: underline;
+}
+
+/* Small neutral tags: what it is, free or paywalled, which library. */
+.pmd-research-kind,
+.pmd-research-badge {
+  display: inline-block;
+  max-width: 16rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--pmd-research-rule);
+  border-radius: var(--pmd-radius-sm, 4px);
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-xs, 0.72rem);
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pmd-research-badge-free {
+  color: color-mix(in srgb, var(--pmd-c-success) 70%, var(--pmd-c-dialog-text));
+  border-color: color-mix(in srgb, var(--pmd-c-success) 35%, transparent);
+}
+
+/* A news article's short summary, when the source gives one. */
+.pmd-research-snippet {
+  margin: 0.1rem 0 0;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.pmd-research-link {
+  border: none;
+  background: none;
+  padding: 0.1rem 0.3rem;
+  border-radius: var(--pmd-radius-sm);
+  color: var(--pmd-c-accent);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--pmd-c-accent) 40%, transparent);
+  text-underline-offset: 2px;
+}
+.pmd-research-link:hover {
+  background: var(--pmd-c-dialog-hover);
+  text-decoration-color: currentColor;
+}
+.pmd-research-foot .pmd-research-link {
+  padding: 0 0.1rem;
+}
+
+.pmd-research-abstract {
+  font-size: var(--pmd-fs-sm, 0.8rem);
+}
+.pmd-research-abstract summary {
+  cursor: pointer;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-xs, 0.72rem);
+  width: max-content;
+  border-radius: var(--pmd-radius-xs, 2px);
+}
+.pmd-research-abstract summary:hover {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-research-abstract p {
+  margin: 0.3rem 0 0.1rem;
+  line-height: 1.5;
+  max-height: 12rem;
+  overflow-y: auto;
+  max-width: 70ch;
+}
+
+/* ---- the action rail: one primary action, then ⋯ */
+.pmd-research-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+/* A quiet button for the panel's other places (Show more, the filter download). */
+.pmd-research-action {
+  min-height: 1.75rem;
+  padding: 0.1rem 0.7rem;
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-md, 6px);
+  background: transparent;
+  color: var(--pmd-c-dialog-text);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  cursor: pointer;
+}
+.pmd-research-action:hover {
+  background: var(--pmd-c-dialog-hover);
+}
+.pmd-research-action:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pmd-research-actions > .pmd-research-primary {
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--pmd-c-dialog-muted);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.pmd-research-result:is(:hover, :focus-within, .pmd-research-menu-open) .pmd-research-primary,
+.pmd-research-actions > .pmd-research-primary:focus-visible {
+  background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
+  color: var(--pmd-c-text-on-accent);
+}
+.pmd-research-result .pmd-research-actions > .pmd-research-primary:hover {
+  background: var(--pmd-c-accent-fill-hover, var(--pmd-c-accent-fill, var(--pmd-c-accent)));
+}
+/* Touch screens have no hover: show the action as it is. */
+@media (hover: none) {
+  .pmd-research-actions > .pmd-research-primary {
+    background: var(--pmd-c-accent-fill, var(--pmd-c-accent));
+    color: var(--pmd-c-text-on-accent);
+  }
+}
+
+.pmd-research-menu-wrap {
+  position: relative;
+}
+.pmd-research-menu-btn {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--pmd-radius-md, 6px);
+  background: transparent;
+  color: var(--pmd-c-dialog-muted);
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.pmd-research-menu-btn:hover,
+.pmd-research-menu-btn[aria-expanded='true'] {
+  color: var(--pmd-c-dialog-text);
+  background: var(--pmd-c-dialog-hover);
+  border-color: var(--pmd-c-dialog-border);
+}
+/* The kinds chip is a chip, not a ⋯. */
+.pmd-research-chip.pmd-research-menu-btn {
+  width: auto;
+  padding: 0 0.75rem;
+  height: var(--pmd-research-chip-h);
+  border-color: var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-pill, 999px);
+  font-size: var(--pmd-fs-sm, 0.8rem);
+}
+.pmd-research-chip.pmd-research-menu-btn.pmd-research-filter-set {
+  border-color: color-mix(in srgb, var(--pmd-c-accent) 55%, transparent);
+}
+
+.pmd-research-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 13rem;
+  max-width: 20rem;
+  padding: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-lg, 8px);
+  background: var(--pmd-c-dialog-bg);
+  box-shadow: 0 10px 28px var(--pmd-c-shadow-strong, rgba(0, 0, 0, 0.3));
+  transform-origin: top right;
+  animation: pmd-research-pop 120ms ease-out;
+}
+.pmd-research-menu[hidden] {
+  display: none;
+}
+.pmd-research-menu-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+  transform-origin: bottom right;
+}
+.pmd-research-kinds .pmd-research-menu {
+  right: auto;
+  left: 0;
+  min-width: 11rem;
+  transform-origin: top left;
+}
+.pmd-research-menu > button {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0.38rem 0.65rem;
+  border: none;
+  border-radius: var(--pmd-radius-sm, 4px);
+  background: transparent;
+  color: var(--pmd-c-dialog-text);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.pmd-research-menu > button:is(:hover, :focus) {
+  outline: none;
+  background: var(--pmd-c-dialog-hover);
+}
+.pmd-research-menu > button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--pmd-c-focus, var(--pmd-c-accent));
+}
+/* A panel that is open under the row: its item says so. */
+.pmd-research-menu > button[aria-expanded='true'] {
+  color: var(--pmd-c-accent);
+}
+/* Kinds: checkable items. */
+.pmd-research-menu > button[role='menuitemcheckbox'] {
+  position: relative;
+  padding-left: 1.7rem;
+  height: auto;
+}
+.pmd-research-menu > button[aria-checked='true']::before {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  top: 50%;
+  width: 0.3rem;
+  height: 0.55rem;
+  border-right: 1.5px solid var(--pmd-c-accent);
+  border-bottom: 1.5px solid var(--pmd-c-accent);
+  transform: translateY(-60%) rotate(45deg);
+}
+
+:is(.pmd-research-link, .pmd-research-action, .pmd-research-select, .pmd-research-chip, .pmd-research-tab,
+  .pmd-research-menu-btn, .pmd-research-more-toggle, .pmd-research-sublink, .pmd-research-hint-dismiss,
+  .pmd-research-abstract summary):focus-visible,
+.pmd-research-title-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pmd-c-focus, var(--pmd-c-accent));
+}
+
+.pmd-research-foot {
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-xs, 0.72rem);
+  line-height: 1.45;
+}
+
+/* ---- panels under a row: More from this author, Newer work citing this,
+   Find this book (author-ui.ts, find-book-ui.ts). A tidy sub-list. */
+.pmd-research-more {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.4rem 0 0.1rem;
+  padding: 0.5rem 0.75rem 0.4rem;
+  border: 1px solid var(--pmd-research-rule);
+  border-radius: var(--pmd-radius-md, 6px);
+  background: var(--pmd-c-dialog-bg-strong);
+  animation: pmd-research-reveal 140ms ease-out;
+}
+.pmd-research-more-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.pmd-research-more-label {
+  font-size: var(--pmd-fs-xs, 0.72rem);
+  font-weight: 600;
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-research-more-status {
+  font-size: var(--pmd-fs-sm, 0.8rem);
+}
+.pmd-research-more-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  color: var(--pmd-c-dialog-muted);
+}
+.pmd-research-more-pick [aria-pressed='true'] {
+  font-weight: 650;
+}
+.pmd-research-more-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pmd-research-more-work {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+}
+.pmd-research-more-work + .pmd-research-more-work {
+  border-top: 1px solid var(--pmd-research-rule);
+}
+.pmd-research-more-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.pmd-research-more-title {
+  font-weight: 600;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pmd-research-more-work .pmd-research-why {
+  font-size: var(--pmd-fs-xs, 0.72rem);
+}
+.pmd-research-sub-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.15rem;
+}
+/* Small text actions inside panels. */
+.pmd-research-sublink {
+  padding: 0.1rem 0.35rem;
+  border: none;
+  border-radius: var(--pmd-radius-sm, 4px);
+  background: none;
+  color: var(--pmd-c-dialog-muted);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pmd-research-sublink:hover {
+  color: var(--pmd-c-dialog-text);
+  background: var(--pmd-c-dialog-hover);
+}
+.pmd-research-sublink-primary {
+  color: var(--pmd-c-accent);
+  font-weight: 600;
+}
+.pmd-research-sublink-primary:hover {
+  color: var(--pmd-c-accent);
+}
+/* Find this book: the ways to get it, one line each, best first. */
+.pmd-research-book-list > li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.15rem 0;
+}
+.pmd-research-book-list .pmd-research-sublink {
+  margin-left: -0.35rem;
+}
+.pmd-research-book-hint {
+  min-width: 0;
+  color: var(--pmd-c-dialog-muted);
+  font-size: var(--pmd-fs-xs, 0.72rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmd-research-book-foot {
+  font-size: var(--pmd-fs-xs, 0.72rem);
+}
+
+/* ---- motion: a menu pops, a panel unfolds; nothing moves on its own */
+@keyframes pmd-research-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes pmd-research-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='normal']) :is(.pmd-research-menu, .pmd-research-more) {
+    animation: none;
+  }
+  :root:not([data-motion='normal']) :is(.pmd-research-result, .pmd-research-chip, .pmd-research-select,
+    .pmd-research-primary, .pmd-research-title-link, .pmd-research-tab) {
+    transition: none;
+  }
+}
+:root[data-motion='reduce'] :is(.pmd-research-menu, .pmd-research-more) {
+  animation: none;
+}
+:root[data-motion='reduce'] :is(.pmd-research-result, .pmd-research-chip, .pmd-research-select,
+  .pmd-research-primary, .pmd-research-title-link, .pmd-research-tab) {
+  transition: none;
+}
+
+/* ---- narrow windows */
+@media (max-width: 640px) {
+  .pmd-research-bar .pmd-research-status {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  .pmd-research-result {
+    column-gap: 0.5rem;
+  }
+  .pmd-research-actions > .pmd-research-primary {
+    padding: 0 0.55rem;
+  }
+  .pmd-research-more-work {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .pmd-research-sub-actions {
+    margin-left: -0.35rem;
+  }
+}
+
+/* ---- Sources | My cards: a segmented switch at the start of the bar
+   (only when the desktop app has a card library). */
+.pmd-research-tabs {
+  flex: 0 0 auto;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--pmd-c-dialog-border);
+  border-radius: var(--pmd-radius-lg, 8px);
+  background: var(--pmd-c-dialog-bg-strong);
+}
+.pmd-research-tab {
+  min-width: 4.75rem;
+  height: calc(var(--pmd-research-chip-h, 1.7rem) - 2px);
+  padding: 0 0.85rem;
+  border: none;
+  border-radius: var(--pmd-radius-md, 6px);
+  background: none;
+  color: var(--pmd-c-dialog-muted);
+  font: inherit;
+  font-size: var(--pmd-fs-sm, 0.8rem);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.pmd-research-tab:hover {
+  color: var(--pmd-c-dialog-text);
+}
+.pmd-research-tab[aria-selected='true'] {
+  color: var(--pmd-c-dialog-text);
+  background: var(--pmd-c-dialog-button);
+  box-shadow: 0 1px 2px var(--pmd-c-shadow-strong, rgba(0, 0, 0, 0.2)), inset 0 0 0 1px var(--pmd-c-dialog-button-border);
+}
+.pmd-research-tab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pmd-c-focus, var(--pmd-c-accent));
+}
+/* The pane on show takes the dialog's free height and scrolls; the search
+   row, the bar and Close stay put. */
+.pmd-research-dialog > .pmd-research-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0.55rem;
+  margin: 0 -0.55rem;
+}
+.pmd-research-cards-pane > * {
+  flex-shrink: 0;
+}
+.pmd-research-pane[hidden],
+.pmd-research-form[hidden],
+.pmd-research-filters[hidden] {
+  display: none;
+}

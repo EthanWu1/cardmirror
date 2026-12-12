@@ -955,6 +955,22 @@ export interface Settings {
   /** Card from URL: start the card body with "<<Title>> Title of
    *  Article." Off by default. */
   cardFromUrlTitleLine: boolean;
+  /** Research: the user's library proxy link (an EZproxy-style prefix such
+   *  as https://login.proxy.example.edu/login?url=). Paywalled results
+   *  get "Open through library", which opens this + the paper's address in
+   *  the browser. Empty = off. Only the link is stored, never a sign-in. */
+  researchLibraryPrefix: string;
+  /** Research: search the scholarly indexes (OpenAlex, Semantic Scholar,
+   *  Crossref, arXiv). Default on. */
+  researchPapers: boolean;
+  /** Research: search think tanks (RAND, Chatham House, Atlantic Council,
+   *  Niskanen Center). Default on. */
+  researchThinkTanks: boolean;
+  /** Research: search government sources (Federal Register, OSTI). Default on. */
+  researchGovernment: boolean;
+  /** Research: search news and magazine articles (GDELT, and the magazines'
+   *  own WordPress search). Default on. */
+  researchNews: boolean;
   /** Insert at cursor (receive pill, dropzone shelf, send-to-speech,
    *  quick cards): a card or heading lands at the first valid outline
    *  slot AT OR AFTER the cursor — a hat after the end of the hat section
@@ -1891,6 +1907,11 @@ const DEFAULTS: Settings = {
   copyPreviousCiteNearestOnly: true,
   citeStyle: 'classic',
   cardFromUrlTitleLine: false,
+  researchLibraryPrefix: '',
+  researchPapers: true,
+  researchThinkTanks: true,
+  researchGovernment: true,
+  researchNews: true,
   insertHeadingsAfterSection: false,
   showOnboardingStarter: true,
   hasSeenUiTour: false,
@@ -3824,6 +3845,52 @@ export const SETTING_METADATA: SettingMeta[] = [
     aliases: ['card from url', 'title line', 'article title', 'cut card'],
   },
   {
+    key: 'researchLibraryPrefix',
+    label: 'Library proxy link',
+    description:
+      'Optional, for paywalled papers in Research. Many school and public libraries let you read journals through a proxy link: you sign in with your library card in your browser, and the library opens the paper for you. Paste the start of that link here, usually ending in "url=". Example: https://login.proxy.example.edu/login?url= . Research then offers "Open through library", which opens the paper in your browser through that link. Ask your librarian for it, or look for "off-campus access" on the library website. CardMirror stores only this link, never your card number or password. Leave empty if you do not have one.',
+    kind: 'text',
+    category: 'editing',
+    section: 'Research',
+    aliases: ['ezproxy', 'proxy', 'library', 'paywall', 'off-campus access', 'research', 'journal access'],
+  },
+  {
+    key: 'researchPapers',
+    label: 'Research: search papers',
+    description: 'Search the free scholarly indexes (OpenAlex, Semantic Scholar, Crossref and arXiv) for journal articles and preprints.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Research',
+    aliases: ['research sources', 'openalex', 'semantic scholar', 'crossref', 'arxiv', 'journals', 'papers'],
+  },
+  {
+    key: 'researchThinkTanks',
+    label: 'Research: search think tanks',
+    description: 'Search free think-tank reports and analysis: RAND, Chatham House, the Atlantic Council and the Niskanen Center.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Research',
+    aliases: ['research sources', 'think tank', 'policy', 'rand', 'chatham house', 'atlantic council', 'niskanen'],
+  },
+  {
+    key: 'researchGovernment',
+    label: 'Research: search government sources',
+    description: 'Search free government documents: the Federal Register (rules, proposed rules and notices) and Department of Energy technical reports (OSTI).',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Research',
+    aliases: ['research sources', 'government', 'federal register', 'osti', 'department of energy', 'agency'],
+  },
+  {
+    key: 'researchNews',
+    label: 'Research: search news',
+    description: 'Search news and magazine articles: the GDELT news index, and the public search of Carbon Brief, Grist, Reason and EconoFact. Only the words you search for are sent.',
+    kind: 'toggle',
+    category: 'editing',
+    section: 'Research',
+    aliases: ['research sources', 'news', 'gdelt', 'magazines', 'articles'],
+  },
+  {
     key: 'enterAfterPocket',
     label: 'Enter at the end of a structural style creates',
     description:
@@ -5143,6 +5210,18 @@ function sanitize(s: Settings): Settings {
     copyPreviousCiteNearestOnly: s.copyPreviousCiteNearestOnly === false ? false : true,
     citeStyle: s.citeStyle === 'standard' ? 'standard' : 'classic',
     cardFromUrlTitleLine: s.cardFromUrlTitleLine === true,
+    researchLibraryPrefix:
+      // http(s), no sign-in inside the link (user:pass@), at most 500 characters.
+      typeof s.researchLibraryPrefix === 'string' &&
+      /^https?:\/\/[^\s<>"@/]+(?:[/?#][^\s<>"]*)?$/i.test(s.researchLibraryPrefix.trim()) &&
+      s.researchLibraryPrefix.trim().length <= 500
+        ? s.researchLibraryPrefix.trim()
+        : '',
+    // Default-on: only an explicit `false` turns a source group off.
+    researchPapers: s.researchPapers !== false,
+    researchThinkTanks: s.researchThinkTanks !== false,
+    researchGovernment: s.researchGovernment !== false,
+    researchNews: s.researchNews !== false,
     insertHeadingsAfterSection: !!s.insertHeadingsAfterSection,
     smartQuotes: !!s.smartQuotes,
     smartQuoteDatesAsApostrophes:

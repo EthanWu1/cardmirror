@@ -3023,6 +3023,7 @@ if (cardMenuBtn) {
         items: [
           { label: 'Card from URL / Text…', commandId: 'cardFromUrl', run: () => runRibbon('cardFromUrl') },
           { label: 'Read and Cut…', commandId: 'readAndCut', run: () => runRibbon('readAndCut') },
+          { label: 'Research…', commandId: 'research', run: () => runRibbon('research') },
         ],
       },
       {

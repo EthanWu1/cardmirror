@@ -76,6 +76,15 @@ import {
 } from './card-library-commands.js';
 import { openCardLibrary } from './card-library-ui.js';
 import {
+  RESEARCH_ALIASES,
+  RESEARCH_COMMAND_IDS,
+  RESEARCH_DEFAULT_KEYS,
+  RESEARCH_LABELS,
+  isResearchCommandId,
+  type ResearchCommandId,
+} from './research/research-commands.js';
+import { openResearch } from './research/research-ui.js';
+import {
   isPluginCommandId,
   pluginCommandIds,
   pluginCommandLabel,
@@ -4726,6 +4735,7 @@ export type RibbonCommandId =
   | WindowPlaceCommandId
   | CardFromUrlCommandId
   | CardLibraryCommandId
+  | ResearchCommandId
   | 'toggleCommentsVisible'
   | 'addCommentToSelection'
   | 'addNoteToSelection'
@@ -5020,6 +5030,7 @@ export const RIBBON_COMMAND_IDS: RibbonCommandId[] = [
   ...WINDOW_PLACE_COMMAND_IDS,
   ...CARD_FROM_URL_COMMAND_IDS,
   ...CARD_LIBRARY_COMMAND_IDS,
+  ...RESEARCH_COMMAND_IDS,
   'toggleCommentsVisible',
   'addCommentToSelection',
   'addNoteToSelection',
@@ -5257,6 +5268,7 @@ export const RIBBON_COMMAND_LABELS: Record<RibbonCommandId, string> = {
   ...WINDOW_PLACE_LABELS,
   ...CARD_FROM_URL_LABELS,
   ...CARD_LIBRARY_LABELS,
+  ...RESEARCH_LABELS,
   toggleCommentsVisible: 'Show / Hide Comments',
   addCommentToSelection: 'Add Comment to Selection',
   addNoteToSelection: 'Add Note to Selection',
@@ -5498,6 +5510,7 @@ export const RIBBON_COMMAND_ALIASES: Partial<Record<RibbonCommandId, readonly st
   ...WINDOW_PLACE_ALIASES,
   ...CARD_FROM_URL_ALIASES,
   ...CARD_LIBRARY_ALIASES,
+  ...RESEARCH_ALIASES,
   toggleAutosave: ['enable autosave', 'disable autosave', 'turn on autosave', 'turn off autosave'],
   newWindow: ['new view', 'second view', 'split view', 'open another view of this document', 'duplicate window'],
   markActiveAsSpeech: ['toggle speech doc', 'set speech document'],
@@ -5709,6 +5722,7 @@ export const DEFAULT_RIBBON_KEYS: Record<RibbonCommandId, string | string[]> = {
   ...WINDOW_PLACE_DEFAULT_KEYS,
   ...CARD_FROM_URL_DEFAULT_KEYS,
   ...CARD_LIBRARY_DEFAULT_KEYS,
+  ...RESEARCH_DEFAULT_KEYS,
   toggleCommentsVisible: '',
   addCommentToSelection: '',
   addNoteToSelection: 'Mod-Shift-n',
@@ -6399,6 +6413,15 @@ function commandFor(id: RibbonCommandId, ctx: RibbonContext): Command {
       if (!dispatch) return true;
       if (!view) return false;
       openCardLibrary(view);
+      return true;
+    };
+  }
+  // Research: opens its panel over the view it was run in.
+  if (isResearchCommandId(id)) {
+    return (_state, dispatch, view) => {
+      if (!dispatch) return true;
+      if (!view) return false;
+      openResearch(view);
       return true;
     };
   }

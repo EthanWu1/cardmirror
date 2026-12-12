@@ -140,6 +140,7 @@ export const RIBBON_GROUPS: RibbonGroup[] = [
       'cardFromUrl',
       'readAndCut',
       'cardLibrary',
+      'research',
       'moveContainerUp',
       'moveContainerDown',
       'flipQuoteDirection',

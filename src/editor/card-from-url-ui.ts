@@ -92,7 +92,12 @@ export function isCardFromUrlOpen(): boolean {
   return open;
 }
 
-export function openCardFromUrl(view: EditorView): void {
+export interface CardFromUrlOptions {
+  /** Put this in the source box and look it up straight away (Research's "Cut a card"). */
+  source?: string;
+}
+
+export function openCardFromUrl(view: EditorView, opts: CardFromUrlOptions = {}): void {
   if (open) return;
   open = true;
   const now = new Date();
@@ -602,5 +607,11 @@ export function openCardFromUrl(view: EditorView): void {
 
   document.body.appendChild(overlay);
   armDialogFocus(dialog, 'dialog', 'Card from URL or text');
-  setTimeout(() => source.focus(), 0);
+  const prefill = opts.source?.trim() ?? '';
+  if (prefill) {
+    source.value = prefill;
+    setTimeout(() => void advance(), 0);
+  } else {
+    setTimeout(() => source.focus(), 0);
+  }
 }
