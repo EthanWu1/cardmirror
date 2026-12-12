@@ -1755,7 +1755,8 @@ ipcMain.handle('host:card-library-built-in-pack', () => {
 
 /** Settings > Card library > Export library pack: the save dialog here,
  *  then the service writes the pack in the background. */
-ipcMain.handle('host:card-library-export', async (event) => {
+ipcMain.handle('host:card-library-export', async (event, opts?: unknown) => {
+  const skipHidden = (opts as { skipHidden?: unknown } | null)?.skipHidden === true;
   const win = ownerWindow(event.sender);
   const stamp = new Date().toISOString().slice(0, 10);
   const result = await dialog.showSaveDialog(win ?? new BrowserWindow({ show: false }), {
@@ -1768,7 +1769,7 @@ ipcMain.handle('host:card-library-export', async (event) => {
   const reqId = ++cardLibraryReq;
   return new Promise<{ started: boolean; note?: string }>((resolve) => {
     cardLibraryExportWaiters.set(reqId, resolve);
-    ensureCardLibraryService().postMessage({ type: 'exportPack', reqId, path: file });
+    ensureCardLibraryService().postMessage({ type: 'exportPack', reqId, path: file, skipHidden });
   });
 });
 

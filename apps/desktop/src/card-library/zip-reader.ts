@@ -39,7 +39,13 @@ export interface ZipLimits {
   /** All kept entries may unpack to at most this many times the zip's own
    *  size (default MAX_ARCHIVE_RATIO). */
   maxArchiveRatio?: number;
+  /** Also read Zstandard entries (zip method 93). Only CardMirror's own
+   *  library packs use it; source zips keep stored and deflate only. */
+  zstd?: boolean;
 }
+
+/** Zip compression method 93: Zstandard (APPNOTE 4.4.5). */
+export const ZIP_METHOD_ZSTD = 93;
 
 /** All entries together may unpack to at most this many times the zip's
  *  own size (or MIN_TOTAL_CAP, for small zips). */
@@ -218,7 +224,8 @@ async function readDirectory(fh: fsp.FileHandle, size: number, limits: ZipLimits
     // The compressed size is capped too (it is read into memory whole), and
     // a stored entry must be the size it says.
     const compBad = comp > limits.maxEntryBytes || (method === 0 && comp !== uncomp);
-    if (encrypted || (method !== 0 && method !== 8) || uncomp > limits.maxEntryBytes || compBad || ratioBad || localOffset >= size) {
+    const methodOk = method === 0 || method === 8 || (method === ZIP_METHOD_ZSTD && limits.zstd === true);
+    if (encrypted || !methodOk || uncomp > limits.maxEntryBytes || compBad || ratioBad || localOffset >= size) {
       skipped++;
       continue;
     }
@@ -284,9 +291,14 @@ export class ZipFile {
     } else {
       try {
         // Inflated on libuv's thread pool, so searches keep answering.
-        out = await new Promise<Buffer>((resolve, reject) =>
-          zlib.inflateRaw(raw, { maxOutputLength: Math.max(1, entry.size) }, (err, buf) => (err ? reject(err) : resolve(buf))),
-        );
+        const cap = { maxOutputLength: Math.max(1, entry.size) };
+        out = await new Promise<Buffer>((resolve, reject) => {
+          const done = (err: Error | null, buf: Buffer): void => (err ? reject(err) : resolve(buf));
+          // A frame may not ask for a window past 16 MB (packs use 8 MB at
+          // most), so a hostile pack cannot make each read allocate 128 MB.
+          if (entry.method === ZIP_METHOD_ZSTD) zlib.zstdDecompress(raw, { ...cap, params: { [zlib.constants.ZSTD_d_windowLogMax]: 24 } }, done);
+          else zlib.inflateRaw(raw, cap, done);
+        });
       } catch {
         throw new ZipError('Zip entry could not be inflated');
       }

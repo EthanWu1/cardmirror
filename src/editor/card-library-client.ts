@@ -100,10 +100,10 @@ export async function hasBuiltInCardPack(): Promise<boolean> {
 
 /** Show the save dialog and start a library pack export; null when this
  *  shell cannot. */
-export async function exportCardLibraryPack(): Promise<{ started: boolean; note?: string } | null> {
-  const host = getElectronHost() as { cardLibraryExport?: () => Promise<{ started: boolean; note?: string }> } | null;
+export async function exportCardLibraryPack(opts: { skipHidden?: boolean } = {}): Promise<{ started: boolean; note?: string } | null> {
+  const host = getElectronHost() as { cardLibraryExport?: (opts: { skipHidden?: boolean }) => Promise<{ started: boolean; note?: string }> } | null;
   if (!host || typeof host.cardLibraryExport !== 'function') return null;
-  return host.cardLibraryExport();
+  return host.cardLibraryExport({ skipHidden: opts.skipHidden === true });
 }
 
 async function acquire(): Promise<CardLibraryClient | null> {

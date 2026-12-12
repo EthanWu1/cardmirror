@@ -310,7 +310,7 @@ interface ElectronAPI {
    *  picked paths to the service). */
   cardLibraryAdd?: (kind: 'zip' | 'folder' | 'pack') => Promise<{ added: number; errors: string[] }>;
   /** Export the library as one pack (main shows the save dialog). */
-  cardLibraryExport?: () => Promise<{ started: boolean; note?: string }>;
+  cardLibraryExport?: (opts?: { skipHidden?: boolean }) => Promise<{ started: boolean; note?: string }>;
   /** The shared pack built into this copy (size and card count), or null. */
   cardLibraryBuiltInPack?: () => Promise<{ sizeBytes: number; cards: number } | null>;
   requestDocHostPort?: () => void;
@@ -1063,10 +1063,10 @@ export class ElectronHost implements Host {
 
   /** Start a library pack export (save dialog in main); null when the
    *  shell has no card library. */
-  async cardLibraryExport(): Promise<{ started: boolean; note?: string } | null> {
+  async cardLibraryExport(opts: { skipHidden?: boolean } = {}): Promise<{ started: boolean; note?: string } | null> {
     const fn = api().cardLibraryExport;
     if (typeof fn !== 'function') return null;
-    return fn();
+    return fn({ skipHidden: opts.skipHidden === true });
   }
 
   /** The shared pack built into this copy, or null (also null when the

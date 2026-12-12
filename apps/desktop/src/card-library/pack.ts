@@ -26,7 +26,7 @@ import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as zlib from 'node:zlib';
-import { DEFAULT_ZIP_LIMITS, ZipError, ZipFile, type ZipEntry, type ZipLimits } from './zip-reader.js';
+import { DEFAULT_ZIP_LIMITS, ZIP_METHOD_ZSTD, ZipError, ZipFile, type ZipEntry, type ZipLimits } from './zip-reader.js';
 import type { ExtractedCard } from './extract.js';
 import type { CardLibraryCiteFields } from '../../../../src/editor/card-library-protocol.js';
 import { SIG_K } from './near-dup.js';
@@ -34,11 +34,16 @@ import { cleanTag } from './tag-clean.js';
 import { normalizeLibraryCite } from './cite-normalize.js';
 
 export const PACK_FORMAT = 'cardmirror-card-pack';
-/** 2 adds each card's quality score, cite fields, cleaned tag and cite,
+/** 3 stores the chunks with Zstandard (zip method 93), about a sixth
+ *  smaller than deflate; older builds refuse a version 3 pack.
+ *  2 adds each card's quality score, cite fields, cleaned tag and cite,
  *  highlight count and near-copy key and signature (all optional in the
  *  meta; a version 1 pack still reads, its cards scored on import from
  *  their stored bodies). */
-export const PACK_VERSION = 2;
+export const PACK_VERSION = 3;
+/** The last version whose entries are all deflate (what a pack written
+ *  with `codec: 'deflate'` says). Version 3 compresses with Zstandard. */
+export const PACK_DEFLATE_VERSION = 2;
 export const PACK_MIN_VERSION = 1;
 export const PACK_CHUNK_CARDS = 256;
 export const PACK_EXT = '.cmpack';
@@ -62,6 +67,7 @@ export const PACK_ZIP_LIMITS: ZipLimits = {
   maxEntries: 2 * Math.ceil(PACK_MAX_CARDS / PACK_CHUNK_CARDS) + 2,
   maxEntryBytes: MAX_BODY_CHUNK_BYTES,
   accept: (name) => ENTRY_NAME.test(name),
+  zstd: true,
 };
 
 export interface PackManifest {
@@ -166,11 +172,39 @@ export function extrasMeta(c: ExtractedCard): Partial<PackCardMeta> {
   };
 }
 
+/** Longest strings a pack card may hold (the reader refuses longer). */
+const META_MAX = { t: 20_000, c: 20_000, s: 1_000, p: 5_000, o: 1_000, ct: 20_000, cc: 20_000 } as const;
+const CF_MAX = { authors: 20, n: 200, q: 2000, t: 2000, p: 2000, u: 4000 } as const;
+
+const cut = (v: string, max: number): string => (v.length > max ? v.slice(0, max) : v);
+
+/** A card's meta trimmed to what `parseMetaChunk` accepts, so one odd
+ *  card (a 40,000-character cite, an author's page-long quals) never
+ *  makes a friend's import refuse its whole chunk. A link too long to
+ *  trim safely is dropped. */
+export function fitMeta(m: PackCardMeta): PackCardMeta {
+  const out: PackCardMeta = { ...m };
+  for (const k of Object.keys(META_MAX) as Array<keyof typeof META_MAX>) {
+    const v = out[k];
+    if (typeof v === 'string') (out as unknown as Record<string, string>)[k] = cut(v, META_MAX[k]);
+  }
+  if (out.q !== undefined) out.q = Math.max(0, Math.min(100, Math.round(out.q)));
+  if (out.cf) {
+    const f = out.cf;
+    const cf: CardLibraryCiteFields = { ...f, a: f.a.slice(0, CF_MAX.authors).map((a) => ({ n: cut(a.n, CF_MAX.n), q: cut(a.q, CF_MAX.q) })) };
+    if (cf.t !== undefined) cf.t = cut(cf.t, CF_MAX.t);
+    if (cf.p !== undefined) cf.p = cut(cf.p, CF_MAX.p);
+    if (cf.u !== undefined && cf.u.length > CF_MAX.u) delete cf.u;
+    out.cf = cf;
+  }
+  return out;
+}
+
 /** Cite fields from someone else's pack: shape-checked, sizes capped. */
 export function checkCiteFields(v: unknown): CardLibraryCiteFields | null {
   if (v === null || v === undefined) return null;
   const f = v as Partial<CardLibraryCiteFields>;
-  if (typeof f !== 'object' || !Array.isArray(f.a) || f.a.length > 20) throw new PackError('A card in the pack is damaged.');
+  if (typeof f !== 'object' || !Array.isArray(f.a) || f.a.length > CF_MAX.authors) throw new PackError('A card in the pack is damaged.');
   const s = (x: unknown, max: number): string => {
     if (x === undefined) return '';
     if (typeof x !== 'string' || x.length > max) throw new PackError('A card in the pack is damaged.');
@@ -181,7 +215,7 @@ export function checkCiteFields(v: unknown): CardLibraryCiteFields | null {
     if (typeof x !== 'number' || !Number.isInteger(x) || x < lo || x > hi) throw new PackError('A card in the pack is damaged.');
     return x;
   };
-  const out: CardLibraryCiteFields = { a: f.a.map((a) => ({ n: s((a as { n?: unknown })?.n, 200), q: s((a as { q?: unknown })?.q, 2000) })) };
+  const out: CardLibraryCiteFields = { a: f.a.map((a) => ({ n: s((a as { n?: unknown })?.n, CF_MAX.n), q: s((a as { q?: unknown })?.q, CF_MAX.q) })) };
   if (f.m === 1) out.m = 1;
   const y = n(f.y, 1000, 2999);
   const mo = n(f.mo, 1, 12);
@@ -189,9 +223,9 @@ export function checkCiteFields(v: unknown): CardLibraryCiteFields | null {
   if (y) out.y = y;
   if (mo) out.mo = mo;
   if (d) out.d = d;
-  const t = s(f.t, 2000);
-  const p = s(f.p, 2000);
-  const u = s(f.u, 4000);
+  const t = s(f.t, CF_MAX.t);
+  const p = s(f.p, CF_MAX.p);
+  const u = s(f.u, CF_MAX.u);
   if (t) out.t = t;
   if (p) out.p = p;
   if (u) out.u = u;
@@ -233,10 +267,10 @@ export function parseMetaChunk(bytes: Uint8Array, expect: number): PackCardMeta[
     if (
       !m ||
       typeof m !== 'object' ||
-      !str(m.t, 20_000) ||
-      !str(m.c, 20_000) ||
-      !str(m.s, 1_000) ||
-      !str(m.p, 5_000) ||
+      !str(m.t, META_MAX.t) ||
+      !str(m.c, META_MAX.c) ||
+      !str(m.s, META_MAX.s) ||
+      !str(m.p, META_MAX.p) ||
       !uint(m.hi) ||
       !uint(m.lo) ||
       !uint(m.w) ||
@@ -244,13 +278,13 @@ export function parseMetaChunk(bytes: Uint8Array, expect: number): PackCardMeta[
       !uint(m.m) ||
       (m.f !== 0 && m.f !== 1) ||
       !uint(m.y, 9999) ||
-      !str(m.o, 1_000) ||
+      !str(m.o, META_MAX.o) ||
       (m.q !== undefined && !uint(m.q, 100)) ||
       (m.hl !== undefined && !uint(m.hl)) ||
       (m.ay !== undefined && !uint(m.ay)) ||
       (m.sg !== undefined && (!str(m.sg, SIG_K * 4) || !sigOfHex(m.sg))) ||
-      (m.ct !== undefined && !str(m.ct, 20_000)) ||
-      (m.cc !== undefined && !str(m.cc, 20_000))
+      (m.ct !== undefined && !str(m.ct, META_MAX.ct)) ||
+      (m.cc !== undefined && !str(m.cc, META_MAX.cc))
     ) {
       throw new PackError('A card in the pack is damaged.');
     }
@@ -470,8 +504,34 @@ export function crc32(data: Uint8Array): number {
 const deflate = (data: Uint8Array, level: number): Promise<Buffer> =>
   new Promise((resolve, reject) => zlib.deflateRaw(data, { level, memLevel: 9 }, (err, out) => (err ? reject(err) : resolve(out))));
 
+const zstd = (data: Uint8Array, level: number): Promise<Buffer> =>
+  new Promise((resolve, reject) =>
+    zlib.zstdCompress(
+      data,
+      {
+        // The size up front lets zstd size its tables to the input (about
+        // half the memory at level 19) and records it in the frame.
+        pledgedSrcSize: data.length,
+        params: { [zlib.constants.ZSTD_c_compressionLevel]: level, [zlib.constants.ZSTD_c_checksumFlag]: 0 },
+        // (In Node's zstd options since 23.6; @types/node 22 lacks it.)
+      } as zlib.ZstdOptions,
+      (err, out) => (err ? reject(err) : resolve(out)),
+    ),
+  );
+
+export type PackCodec = 'zstd' | 'deflate';
+
+/** Zstandard level for packs: 19 is about a sixth smaller than deflate 9
+ *  on real cards and still decompresses fast; it is slow to write, so
+ *  chunks compress several at a time. */
+const ZSTD_LEVEL = 19;
+/** Chunks compressing at once (two jobs each, meta and body). libuv's
+ *  pool has four threads, and the export's own reads need some. */
+const COMPRESS_AHEAD = 2;
+
 interface Written {
   name: Buffer;
+  method: number;
   crc: number;
   comp: number;
   size: number;
@@ -496,16 +556,33 @@ export class PackWriter {
   private cards = 0;
   private readonly content = crypto.createHash('sha256');
   private readonly whole = crypto.createHash('sha256');
+  /** Chunks compressing, oldest first; written to the file in order. */
+  private queue: Array<{ i: number; meta: Buffer; body: Buffer; done: Promise<[Buffer, Buffer]> }> = [];
 
   private constructor(
     private readonly fh: fsp.FileHandle,
+    private readonly codec: PackCodec,
     private readonly level: number,
     readonly chunkCards: number,
   ) {}
 
-  static async create(file: string, opts: { level?: number; chunkCards?: number } = {}): Promise<PackWriter> {
+  static async create(file: string, opts: { level?: number; chunkCards?: number; codec?: PackCodec } = {}): Promise<PackWriter> {
+    const codec = opts.codec ?? 'zstd';
     const fh = await fsp.open(file, 'w');
-    return new PackWriter(fh, opts.level ?? 9, Math.max(1, Math.min(MAX_CHUNK_CARDS, opts.chunkCards ?? PACK_CHUNK_CARDS)));
+    return new PackWriter(
+      fh,
+      codec,
+      opts.level ?? (codec === 'zstd' ? ZSTD_LEVEL : 9),
+      Math.max(1, Math.min(MAX_CHUNK_CARDS, opts.chunkCards ?? PACK_CHUNK_CARDS)),
+    );
+  }
+
+  private compress(data: Uint8Array): Promise<Buffer> {
+    return this.codec === 'zstd' ? zstd(data, this.level) : deflate(data, this.level);
+  }
+
+  private get method(): number {
+    return this.codec === 'zstd' ? ZIP_METHOD_ZSTD : 8;
   }
 
   get cardCount(): number {
@@ -520,7 +597,7 @@ export class PackWriter {
   async add(meta: PackCardMeta, json: unknown, teams: number): Promise<void> {
     if (this.cards >= PACK_MAX_CARDS) throw new PackError('Too many cards for one pack.');
     const body = reId(json, () => '');
-    this.meta.push(meta);
+    this.meta.push(fitMeta(meta));
     this.bodies.push(body);
     this.teams.push(Math.max(1, Math.min(0xffff, teams | 0)));
     this.cards++;
@@ -534,9 +611,20 @@ export class PackWriter {
     const body = Buffer.from(JSON.stringify(this.bodies), 'utf8');
     this.meta = [];
     this.bodies = [];
-    const [mz, bz] = await Promise.all([deflate(meta, this.level), deflate(body, this.level)]);
-    await this.entry(metaName(i), meta, mz, true);
-    await this.entry(bodyName(i), body, bz, true);
+    const done = Promise.all([this.compress(meta), this.compress(body)]);
+    // A failed compression is reported when its turn to be written comes.
+    done.catch(() => {});
+    this.queue.push({ i, meta, body, done });
+    while (this.queue.length >= COMPRESS_AHEAD) await this.writeOldest();
+  }
+
+  /** Write the oldest compressed chunk (chunks stay in order). */
+  private async writeOldest(): Promise<void> {
+    const c = this.queue.shift();
+    if (!c) return;
+    const [mz, bz] = await c.done;
+    await this.entry(metaName(c.i), c.meta, mz, true);
+    await this.entry(bodyName(c.i), c.body, bz, true);
   }
 
   private async write(buf: Uint8Array): Promise<void> {
@@ -549,14 +637,14 @@ export class PackWriter {
     this.pos += buf.length;
   }
 
-  private async entry(name: string, raw: Uint8Array, stored: Uint8Array, content: boolean): Promise<void> {
+  private async entry(name: string, raw: Uint8Array, stored: Uint8Array, content: boolean, method = this.method): Promise<void> {
     const nameBuf = Buffer.from(name, 'utf8');
     const crc = crc32(raw);
     const head = Buffer.alloc(30);
     head.writeUInt32LE(0x04034b50, 0);
-    head.writeUInt16LE(20, 4);
+    head.writeUInt16LE(method === ZIP_METHOD_ZSTD ? 63 : 20, 4);
     head.writeUInt16LE(0x0800, 6);
-    head.writeUInt16LE(8, 8);
+    head.writeUInt16LE(method, 8);
     head.writeUInt16LE(0, 10);
     head.writeUInt16LE(0x21, 12);
     head.writeUInt32LE(crc, 14);
@@ -569,19 +657,20 @@ export class PackWriter {
     await this.write(nameBuf);
     await this.write(stored);
     if (content) this.content.update(stored);
-    this.written.push({ name: nameBuf, crc, comp: stored.length, size: raw.length, offset });
+    this.written.push({ name: nameBuf, method, crc, comp: stored.length, size: raw.length, offset });
   }
 
   /** Write the rest and close the file. */
   async finish(created = new Date()): Promise<{ manifest: PackManifest; sha256: string; bytes: number }> {
     try {
       await this.flushChunk();
+      while (this.queue.length) await this.writeOldest();
       const teams = Buffer.alloc(this.teams.length * 2);
       this.teams.forEach((n, i) => teams.writeUInt16LE(n, i * 2));
-      await this.entry('teams.bin', teams, await deflate(teams, this.level), true);
+      await this.entry('teams.bin', teams, await this.compress(teams), true);
       const manifest: PackManifest = {
         format: PACK_FORMAT,
-        version: PACK_VERSION,
+        version: this.codec === 'zstd' ? PACK_VERSION : PACK_DEFLATE_VERSION,
         cards: this.cards,
         chunks: this.chunks,
         chunkCards: this.chunkCards,
@@ -589,7 +678,10 @@ export class PackWriter {
         sha256: this.content.digest('hex'),
       };
       const mBuf = Buffer.from(JSON.stringify(manifest, null, 1), 'utf8');
-      await this.entry('manifest.json', mBuf, await deflate(mBuf, this.level), false);
+      // The manifest stays deflate. (An older build still refuses a version
+      // 3 pack before reading it: its zip reader skips the Zstandard
+      // entries and reports files it does not expect.)
+      await this.entry('manifest.json', mBuf, await deflate(mBuf, 9), false, 8);
       await this.directory();
       return { manifest, sha256: this.whole.digest('hex'), bytes: this.pos };
     } finally {
@@ -599,6 +691,9 @@ export class PackWriter {
 
   /** Stop and close (the caller deletes the file). */
   async abort(): Promise<void> {
+    const left = this.queue;
+    this.queue = [];
+    await Promise.allSettled(left.map((c) => c.done));
     await this.fh.close().catch(() => {});
   }
 
@@ -614,10 +709,10 @@ export class PackWriter {
       }
       const h = Buffer.alloc(46);
       h.writeUInt32LE(0x02014b50, 0);
-      h.writeUInt16LE(45, 4);
-      h.writeUInt16LE(z64 ? 45 : 20, 6);
+      h.writeUInt16LE(63, 4);
+      h.writeUInt16LE(w.method === ZIP_METHOD_ZSTD ? 63 : z64 ? 45 : 20, 6);
       h.writeUInt16LE(0x0800, 8);
-      h.writeUInt16LE(8, 10);
+      h.writeUInt16LE(w.method, 10);
       h.writeUInt16LE(0, 12);
       h.writeUInt16LE(0x21, 14);
       h.writeUInt32LE(w.crc, 16);

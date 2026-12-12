@@ -22,6 +22,8 @@ import { createCardLibraryCore, parseBuiltInPack, type CardLibraryCore } from '.
 import { PackFile, PackError, PackWriter, fileSha256, type PackCardMeta } from '../../apps/desktop/src/card-library/pack.js';
 import { DRIVE_FAILED, driveConfirmUrl, driveDownloadUrl, driveFileId, driveHostAllowed } from '../../apps/desktop/src/card-library/drive.js';
 import type { FetchLike } from '../../apps/desktop/src/card-library/download.js';
+import { DEFAULT_ZIP_LIMITS, ZIP_METHOD_ZSTD, ZipFile, readZipDirectory } from '../../apps/desktop/src/card-library/zip-reader.js';
+import { SIG_K } from '../../apps/desktop/src/card-library/near-dup.js';
 
 // ── fixtures ──────────────────────────────────────────────────────────────
 
@@ -210,7 +212,7 @@ describe('library pack: export then import', () => {
 
     // The manifest checks out.
     const pack = await PackFile.open(file, { verify: true });
-    expect(pack.manifest).toMatchObject({ format: 'cardmirror-card-pack', version: 2, cards: 3, chunks: 1 });
+    expect(pack.manifest).toMatchObject({ format: 'cardmirror-card-pack', version: 3, cards: 3, chunks: 1 });
     const metas = await pack.meta(0);
     const tariff = metas.find((m) => m.t === 'Tariffs crush the economy')!;
     expect(tariff.q).toBe(hitA.quality);
@@ -330,6 +332,18 @@ describe('library pack: export then import', () => {
     expect(hit.highlighted).toBe(false);
   });
 
+  it('many chunks compressing at once are written in order and pass the checksum', async () => {
+    const file = path.join(tmp, 'ordered.cmpack');
+    const w = await PackWriter.create(file, { chunkCards: 1 });
+    for (let i = 0; i < 12; i++) await w.add({ ...META, t: `Card ${i}`, hi: i }, BODY, i + 1);
+    const res = await w.finish();
+    expect(res.manifest.chunks).toBe(12);
+    const p = await PackFile.open(file, { verify: true });
+    for (let i = 0; i < 12; i++) expect((await p.meta(i))[0]!.t).toBe(`Card ${i}`);
+    expect([...(await p.teams())]).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
+    await p.close();
+  });
+
   it('the writer goes past one chunk', async () => {
     const file = path.join(tmp, 'many.cmpack');
     const w = await PackWriter.create(file, { chunkCards: 4, level: 1 });
@@ -341,6 +355,78 @@ describe('library pack: export then import', () => {
     expect((await p.meta(2)).map((m) => m.t)).toEqual(['Card 8', 'Card 9']);
     expect([...(await p.teams())]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     await p.close();
+  });
+
+  it('chunks are Zstandard (zip method 93), the manifest stays deflate', async () => {
+    const file = path.join(tmp, 'zstd.cmpack');
+    const w = await PackWriter.create(file, { chunkCards: 4 });
+    for (let i = 0; i < 9; i++) await w.add({ ...META, t: `Card ${i}`, hi: i }, BODY, 1);
+    const res = await w.finish();
+    expect(res.manifest.version).toBe(3);
+    const dir = await readZipDirectory(file, { ...DEFAULT_ZIP_LIMITS, accept: () => true, zstd: true });
+    const methods = new Map(dir.entries.map((e) => [e.name, e.method]));
+    expect(methods.get('meta/000000.json')).toBe(ZIP_METHOD_ZSTD);
+    expect(methods.get('body/000002.json')).toBe(ZIP_METHOD_ZSTD);
+    expect(methods.get('teams.bin')).toBe(ZIP_METHOD_ZSTD);
+    expect(methods.get('manifest.json')).toBe(8);
+    const p = await PackFile.open(file, { verify: true });
+    expect((await p.meta(2)).map((m) => m.t)).toEqual(['Card 8']);
+    expect(await p.cardJson(1, 0)).toMatchObject({ type: 'card' });
+    await p.close();
+  });
+
+  it('a card with oversized fields is trimmed on export, so its chunk still imports', async () => {
+    const file = path.join(tmp, 'long.cmpack');
+    const w = await PackWriter.create(file, { chunkCards: 4 });
+    const huge: PackCardMeta = {
+      ...META,
+      c: 'x'.repeat(42_000),
+      p: 'p'.repeat(9_000),
+      q: 70,
+      sg: '0'.repeat(SIG_K * 4),
+      cf: { a: Array.from({ length: 25 }, () => ({ n: 'N'.repeat(300), q: 'Q'.repeat(2855) })), t: 'T'.repeat(3000), u: 'https://e.org/' + 'u'.repeat(5000) },
+    };
+    await w.add(huge, BODY, 1);
+    await w.add({ ...META, t: 'Neighbour', hi: 9 }, BODY, 1);
+    await w.finish();
+    const p = await PackFile.open(file, { verify: true });
+    const [a, b] = await p.meta(0);
+    expect(a!.c.length).toBe(20_000);
+    expect(a!.p.length).toBe(5_000);
+    expect(a!.cf!.a).toHaveLength(20);
+    expect(a!.cf!.a[0]).toEqual({ n: 'N'.repeat(200), q: 'Q'.repeat(2000) });
+    expect(a!.cf!.t!.length).toBe(2000);
+    expect(a!.cf!.u).toBeUndefined();
+    expect(b!.t).toBe('Neighbour');
+    await p.close();
+  });
+
+  it('a deflate pack (codec deflate) still writes and reads as version 2', async () => {
+    const file = path.join(tmp, 'deflate.cmpack');
+    const w = await PackWriter.create(file, { chunkCards: 4, codec: 'deflate' });
+    for (let i = 0; i < 5; i++) await w.add({ ...META, hi: i }, BODY, 1);
+    expect((await w.finish()).manifest.version).toBe(2);
+    const dir = await readZipDirectory(file, { ...DEFAULT_ZIP_LIMITS, accept: () => true });
+    expect(dir.skipped).toBe(0);
+    expect(dir.entries.every((e) => e.method === 8)).toBe(true);
+    const p = await PackFile.open(file, { verify: true });
+    expect(p.manifest.cards).toBe(5);
+    await p.close();
+  });
+
+  it('source zips do not read Zstandard entries; a pack entry may not unpack past its size', async () => {
+    const file = path.join(tmp, 'zstd-src.cmpack');
+    const w = await PackWriter.create(file, { chunkCards: 4 });
+    await w.add(META, BODY, 1);
+    await w.finish();
+    // Without `zstd`, every Zstandard entry is skipped (as a source zip would).
+    const plain = await readZipDirectory(file, { ...DEFAULT_ZIP_LIMITS, accept: () => true });
+    expect(plain.skipped).toBe(3);
+    // A lied-about size: the entry says 10 bytes but unpacks to more.
+    const zip = await ZipFile.open(file, { ...DEFAULT_ZIP_LIMITS, accept: () => true, zstd: true });
+    const body = zip.entries.find((e) => e.name === 'body/000000.json')!;
+    await expect(zip.read({ ...body, size: 10 })).rejects.toThrow(/inflated|size/);
+    await zip.close();
   });
 });
 
@@ -428,7 +514,7 @@ describe('library pack: refused on import', () => {
   });
 
   it('manifest problems', async () => {
-    expect(await importError(craftPack('v3.cmpack', { manifest: { version: 3 } }))).toMatch(/newer CardMirror/);
+    expect(await importError(craftPack('v4.cmpack', { manifest: { version: 4 } }))).toMatch(/newer CardMirror/);
     expect(await importError(craftPack('v0.cmpack', { manifest: { version: 0 } }))).toMatch(/newer CardMirror|not a CardMirror|version/i);
     expect(await importError(craftPack('fmt.cmpack', { manifest: { format: 'something-else' } }))).toMatch(/not a CardMirror library pack/);
     expect(await importError(craftPack('count.cmpack', { manifest: { cards: 2 } }))).toMatch(/manifest|files its manifest lists/);
@@ -687,5 +773,33 @@ describe('downloading the built-in pack', () => {
     const core = makeCore(path.join(tmp, 'none'));
     expect(core.status().builtInPack).toBeUndefined();
     expect((await core.downloadPack()).started).toBe(false);
+  });
+});
+
+describe('library pack: export only the cards strict mode shows', () => {
+  it('skipHidden leaves out a card with no cite; the default keeps it', async () => {
+    const z = writeZip('mixed.zip', {
+      'Camp/TeamA/aff.docx': await docxOf([
+        { tag: 'Tariffs hurt growth', ...FULL, body: TARIFF_BODY, marked: 'highlight' },
+        { tag: 'Strait closure spikes oil', ...FULL2, body: SHIP_BODY, marked: 'highlight' },
+        { tag: 'Uncited solar card', body: SOLAR_BODY, marked: 'highlight' },
+      ]),
+    });
+    const core = makeCore(path.join(tmp, 'mixed'));
+    await core.addPaths([z]);
+    await core.idle();
+
+    const all = await exportTo(core, path.join(tmp, 'all.cmpack'));
+    expect(all.cards).toBe(3);
+
+    const file = path.join(tmp, 'strict.cmpack');
+    expect(await core.exportPack(file, { skipHidden: true })).toEqual({ started: true });
+    await core.exportIdle();
+    const e = core.status().export!;
+    expect(e.state).toBe('done');
+    expect(e.cards).toBe(2);
+    const p = await PackFile.open(file, { verify: true });
+    expect((await p.meta(0)).map((m) => m.t).sort()).toEqual(['Strait closure spikes oil', 'Tariffs hurt growth']);
+    await p.close();
   });
 });

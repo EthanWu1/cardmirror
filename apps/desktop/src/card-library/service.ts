@@ -179,12 +179,12 @@ function wirePort(port: PortLike): void {
 
 const parentPort = (process as unknown as { parentPort: PortLike }).parentPort;
 parentPort.on('message', (e) => {
-  const msg = e.data as { type?: string; paths?: unknown; path?: unknown; reqId?: number } | null;
+  const msg = e.data as { type?: string; paths?: unknown; path?: unknown; reqId?: number; skipHidden?: unknown } | null;
   if (msg?.type === 'port' && e.ports[0]) wirePort(e.ports[0]);
   else if (msg?.type === 'exportPack' && typeof msg.path === 'string') {
     // The save path comes only from main's save dialog.
     void core
-      .exportPack(msg.path)
+      .exportPack(msg.path, { skipHidden: msg.skipHidden === true })
       .then((r) => parentPort.postMessage({ type: 'exportPackResult', reqId: msg.reqId, ...r }))
       .catch((err) => parentPort.postMessage({ type: 'exportPackResult', reqId: msg.reqId, started: false, note: err instanceof Error ? err.message : String(err) }));
   }

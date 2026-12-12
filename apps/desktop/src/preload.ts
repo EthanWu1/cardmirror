@@ -410,7 +410,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.invoke('host:card-library-add', kind) as Promise<{ added: number; errors: string[] }>,
   /** Export the library as one pack: main shows the save dialog and the
    *  service writes it in the background. */
-  cardLibraryExport: () => ipcRenderer.invoke('host:card-library-export') as Promise<{ started: boolean; note?: string }>,
+  cardLibraryExport: (opts?: { skipHidden?: boolean }) =>
+    ipcRenderer.invoke('host:card-library-export', { skipHidden: opts?.skipHidden === true }) as Promise<{ started: boolean; note?: string }>,
   /** The shared card library pack built into this copy (size and card
    *  count only), or null. Does not start the card library service. */
   cardLibraryBuiltInPack: () =>

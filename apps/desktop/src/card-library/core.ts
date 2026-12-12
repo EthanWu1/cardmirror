@@ -181,8 +181,10 @@ export interface CardLibraryCore {
   /** Start the filter's one-time model download. */
   stanceDownload(): Promise<{ started: boolean }>;
   /** Write every distinct card to a library pack at `file` (a path main
-   *  got from the save dialog), in the background. */
-  exportPack(file: string): Promise<{ started: boolean; note?: string }>;
+   *  got from the save dialog), in the background. With `skipHidden`,
+   *  only the cards strict mode shows (a cite, sane sizes, quality at or
+   *  above CARD_LIBRARY_MIN_QUALITY). */
+  exportPack(file: string, opts?: { skipHidden?: boolean }): Promise<{ started: boolean; note?: string }>;
   cancelExport(): void;
   /** Fetch the built-in shared library pack. */
   downloadPack(): Promise<{ started: boolean; note?: string }>;
@@ -1785,12 +1787,17 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     return (seg, row) => {
       const id = seg.rowFrom[row]!;
       if (!table.isShown(id)) return false;
-      if (all) return true;
-      const f = table.flags(id);
-      if ((f & FLAG_HAS_CITE) === 0 || (f & FILTERED_FLAGS) !== 0) return false;
-      const q = table.quality(id);
-      return q < 0 || q >= CARD_LIBRARY_MIN_QUALITY;
+      return all || strictShown(id);
     };
+  }
+
+  /** Strict mode's own checks (a cite, sane sizes, a high enough score;
+   *  a card not scored yet passes). */
+  function strictShown(id: number): boolean {
+    const f = table.flags(id);
+    if ((f & FLAG_HAS_CITE) === 0 || (f & FILTERED_FLAGS) !== 0) return false;
+    const q = table.quality(id);
+    return q < 0 || q >= CARD_LIBRARY_MIN_QUALITY;
   }
 
   /** Visible rows of a fresh result (every bucket, pending included). */
@@ -2173,7 +2180,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
   }
   type ExportItem = { meta: PackCardMeta; json: unknown; teams: number } | null;
 
-  async function exportPack(file: string): Promise<{ started: boolean; note?: string }> {
+  async function exportPack(file: string, how: { skipHidden?: boolean } = {}): Promise<{ started: boolean; note?: string }> {
     await ready;
     if (exportCtl) return { started: false, note: 'An export is already running.' };
     if (rebuilding) return { started: false, note: 'The library is being rebuilt. Export once it is done.' };
@@ -2190,7 +2197,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     exportCtl = ctl;
     exportStopReason = '';
     exportStatus = { state: 'running', files: 0, filesDone: 0, cards: 0, skipped: 0, bytes: 0, fileName: path.basename(file), tookMs: 0 };
-    exportRun = runExport(file, ctl, exportStatus).finally(() => {
+    exportRun = runExport(file, ctl, exportStatus, how.skipHidden === true).finally(() => {
       exportCtl = null;
       exportRun = null;
       emitStatusSoon();
@@ -2241,7 +2248,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
     });
   }
 
-  async function runExport(file: string, ctl: AbortController, st: CardLibraryExportStatus): Promise<void> {
+  async function runExport(file: string, ctl: AbortController, st: CardLibraryExportStatus, skipHidden: boolean): Promise<void> {
     const t0 = performance.now();
     const part = `${file}.part`;
     let writer: PackWriter | null = null;
@@ -2256,6 +2263,7 @@ export function createCardLibraryCore(opts: CardLibraryCoreOptions): CardLibrary
         if (id >= table.count || table.dead(id)) continue;
         // One card per group of near copies, carrying the group's teams.
         if (!table.isShown(id)) continue;
+        if (skipHidden && !strictShown(id)) continue;
         const key = `${table.src(id)}/${table.entry(id)}`;
         let g = groups.get(key);
         if (!g) {

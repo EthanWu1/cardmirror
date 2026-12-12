@@ -136,6 +136,12 @@ export function buildCardLibrarySettingsEditor(row: HTMLElement, clientOverride?
   );
   const cancelExportBtn = button('Cancel export', () => void withClient((c) => c.cancelExport()));
   cancelExportBtn.hidden = true;
+  // On by default: the hidden cards are most of a library's bytes.
+  const skipHiddenLabel = el('label', 'pmd-card-library-row');
+  const skipHidden = el('input');
+  skipHidden.type = 'checkbox';
+  skipHidden.checked = true;
+  skipHiddenLabel.append(skipHidden, document.createTextNode(' Export only cards the quality filters show (much smaller)'));
   const packActions = el('div', 'pmd-card-library-row');
   packActions.append(exportBtn, cancelExportBtn, button('Import library pack…', () => void add('pack'), 'Add a .cmpack file someone shared; it replaces an older pack'));
 
@@ -162,6 +168,7 @@ export function buildCardLibrarySettingsEditor(row: HTMLElement, clientOverride?
     caselistNote,
     caselistRows,
     packHead,
+    skipHiddenLabel,
     packActions,
     packNote,
     sourcesHead,
@@ -196,7 +203,7 @@ export function buildCardLibrarySettingsEditor(row: HTMLElement, clientOverride?
   }
 
   async function startExport(): Promise<void> {
-    const r = await exportCardLibraryPack();
+    const r = await exportCardLibraryPack({ skipHidden: skipHidden.checked });
     if (!r) {
       say('Exporting needs the desktop app.', true);
       return;
