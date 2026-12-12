@@ -34,7 +34,9 @@ type RGB = [number, number, number];
 const rgba = (c: RGB, a: number): string => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
 /** Screen px per unit of distance (10 units to a point). */
-const K = 1.2;
+const K = 3.2;
+/** Screen px to units of distance. */
+const u = (pxs: number): number => pxs / K;
 /** The stations, one every 100 points. */
 export const STOPS: [number, string][] = [
   [0, 'HOME'], [1000, 'LOCALS'], [2000, 'INVITATIONAL'], [3000, 'REGIONALS'], [4000, 'STATE'], [5000, 'TOC'], [6000, 'NATIONALS'],
@@ -49,15 +51,15 @@ export function stationFor(points: number): string {
   return name;
 }
 
-interface Region { rim: string; lit: string; glow: RGB; far: string; mid: string; amp: number; shape: 'hills' | 'peaks' | 'mesa' | 'towers' }
+interface Region { rim: string; lit: string; glow: RGB; far: string; mid: string; amp: number; shape: 'hills' | 'pines' | 'peaks' | 'mesa' | 'towers' }
 const REGIONS: Region[] = [
-  { rim: '#0a1020', lit: '#1a2a48', glow: [64, 110, 200], far: '#0e1628', mid: '#0a1020', amp: 50, shape: 'hills' },
-  { rim: '#0e1628', lit: '#1a2a48', glow: [64, 110, 200], far: '#0e1628', mid: '#0a1020', amp: 40, shape: 'hills' },
-  { rim: '#0a1020', lit: '#132038', glow: [64, 110, 200], far: '#0e1628', mid: '#0a1020', amp: 110, shape: 'hills' },
-  { rim: '#526c9a', lit: '#d4e0f0', glow: [64, 110, 200], far: '#0e1628', mid: '#0a1020', amp: 230, shape: 'peaks' },
-  { rim: '#1a2a48', lit: '#b0682c', glow: [64, 110, 200], far: '#0e1628', mid: '#0a1020', amp: 120, shape: 'mesa' },
-  { rim: '#0e1628', lit: '#1a2a48', glow: [64, 110, 200], far: '#0e1628', mid: '#0a1020', amp: 150, shape: 'towers' },
-  { rim: '#0a1020', lit: '#1a2a48', glow: [220, 150, 70], far: '#0e1628', mid: '#0a1020', amp: 60, shape: 'hills' },
+  { rim: '#0e1628', lit: '#24365a', glow: [64, 110, 200], far: '#132038', mid: '#0e1628', amp: 60, shape: 'hills' },
+  { rim: '#141a2c', lit: '#8a4e22', glow: [210, 140, 70], far: '#16182a', mid: '#0e1220', amp: 40, shape: 'hills' },
+  { rim: '#0a1220', lit: '#1a2a48', glow: [50, 90, 170], far: '#0e1a2c', mid: '#0a1220', amp: 80, shape: 'pines' },
+  { rim: '#30466e', lit: '#b0c4e0', glow: [120, 160, 230], far: '#24365a', mid: '#132038', amp: 270, shape: 'peaks' },
+  { rim: '#2a1e18', lit: '#b0682c', glow: [230, 140, 60], far: '#2a1e18', mid: '#1a120e', amp: 140, shape: 'mesa' },
+  { rim: '#0e1628', lit: '#30466e', glow: [220, 150, 80], far: '#132038', mid: '#0e1628', amp: 190, shape: 'towers' },
+  { rim: '#1a1410', lit: '#8a4e22', glow: [235, 175, 90], far: '#1a1a2a', mid: '#0e1220', amp: 50, shape: 'hills' },
 ];
 const regionAt = (s: number): number => clamp(Math.floor(s / 1000), 0, REGIONS.length - 1);
 /** Region glow blended across the borders. */
@@ -88,12 +90,12 @@ const PROPS: Prop[] = [];
     const row = table[r]!;
     return row[Math.floor(v * row.length)]!;
   };
-  let s = -1600, i = 0;
+  let s = -u(1900), i = 0;
   while (s < LINE_END + 600) {
-    const near = STOPS.some(([st]) => Math.abs(s - st) < 300) || (s > NATIONALS - 300 && s < NATIONALS + 600);
+    const near = STOPS.some(([st]) => Math.abs(s - st) < u(380)) || (s > NATIONALS - u(420) && s < NATIONALS + u(780));
     const r = regionAt(Math.max(0, s));
     if (!near) PROPS.push({ s, kind: pick(r, seed(i * 7 + 1)), v: seed(i * 13 + 5) });
-    s += (r === 2 ? 22 : r === 5 ? 40 : 34) + seed(i * 3 + 2) * 40;
+    s += u((r === 2 ? 22 : r === 5 ? 44 : r === 4 ? 70 : 40) + seed(i * 3 + 2) * 50);
     i++;
   }
 }
@@ -346,7 +348,9 @@ export class Train {
     if (Math.abs(this.hy - target) < 0.5) this.hy = target;
     this.cx = l.center;
     this.cy = this.hy + this.R;
-    this.camS = this.cameraDepth - 30 - 66;
+    const c0 = this.cameraDepth;
+    // Play: your engine sits a little right of centre. Title (-45): the train waits at the HOME platform.
+    this.camS = c0 >= 30 ? c0 - 30 - u(80) : mix(-u(150), -u(80), clamp((c0 + 45) / 75, 0, 1));
     this.speed = this.dt > 0 ? mix(this.speed, (this.camS - this.prevCamS) / this.dt, 0.3) : 0;
     this.prevCamS = this.camS;
     this.introAmt = mix(this.introAmt, this.phase === 'intro' ? 1 : 0, 1 - Math.exp(-5 * this.dt));
@@ -381,7 +385,7 @@ export class Train {
     const sky = c.createLinearGradient(0, 0, 0, this.hy + 40);
     sky.addColorStop(0, '#03050c');
     sky.addColorStop(0.55, '#03050c');
-    sky.addColorStop(1, rgba([Math.round(glow[0] * 0.16 + 8), Math.round(glow[1] * 0.16 + 12), Math.round(glow[2] * 0.16 + 26)], 1));
+    sky.addColorStop(1, rgba([Math.round(glow[0] * 0.26 + 6), Math.round(glow[1] * 0.26 + 8), Math.round(glow[2] * 0.26 + 20)], 1));
     c.fillStyle = sky;
     c.fillRect(0, 0, w, h);
     this.stars(c);
@@ -479,7 +483,7 @@ export class Train {
   private searchlights(c: Ctx): void {
     const near = clamp((this.camS - (NATIONALS - 1600)) / 900, 0, 1) * (this.camS < LINE_END + 400 ? 1 : 0);
     if (near <= 0) return;
-    const p = this.at(NATIONALS + 120);
+    const p = this.at(NATIONALS + u(144));
     for (let i = 0; i < 4; i++) {
       const a = Math.sin(this.time * (0.35 + i * 0.07) + i * 1.7) * 0.5 + (i - 1.5) * 0.22 + p.a;
       c.save();
@@ -502,34 +506,56 @@ export class Train {
 
   /** Mountain ranges standing behind the little world, moving slower than it. */
   private ranges(c: Ctx, p: number, amp: number, layer: 'far' | 'mid'): void {
-    const R = this.R, steps = 220, span = 1.5;
-    c.beginPath();
-    c.moveTo(this.cx, this.cy);
-    let first = true;
-    const colours = new Map<number, number>();
+    const R = this.R, steps = 260, span = Math.min(1.5, Math.asin(Math.min(1, (this.w / 2 + 80) / R)) + 0.15);
+    const pts: { x: number; y: number; hgt: number; reg: Region; q: number }[] = [];
     for (let i = 0; i <= steps; i++) {
       const th = -span + (i / steps) * span * 2;
       const sWorld = this.camS + (th * R) / K;
-      const sFar = this.camS * p + (th * R) / K;
+      const q = ((this.camS * p + (th * R) / K) * K) / 1.2;
       const reg = REGIONS[regionAt(Math.max(0, sWorld))]!;
-      colours.set(i, regionAt(Math.max(0, sWorld)));
-      const n1 = Math.sin(sFar * 0.004) * 0.5 + Math.sin(sFar * 0.011 + 1.3) * 0.3 + Math.sin(sFar * 0.031 + 4) * 0.2;
-      let hgt = reg.amp * amp * (0.55 + 0.45 * n1);
-      if (reg.shape === 'peaks') hgt = reg.amp * amp * (0.35 + 0.65 * Math.abs(Math.sin(sFar * 0.006 + 0.4)) * (0.7 + 0.3 * n1));
-      if (reg.shape === 'mesa') hgt = Math.round((hgt / (reg.amp * amp)) * 3) / 3 * reg.amp * amp * 0.9;
-      if (reg.shape === 'towers') hgt = (seed(Math.floor(sFar / 18)) * 0.8 + 0.2) * reg.amp * amp;
-      hgt = Math.round(hgt / 4) * 4 + (layer === 'far' ? 30 : 10);
-      const x = this.cx + Math.sin(th) * (R + hgt), y = this.cy - Math.cos(th) * (R + hgt);
-      if (first) {
-        c.lineTo(x, y);
-        first = false;
-      } else c.lineTo(x, y);
+      const n1 = Math.sin(q * 0.004) * 0.5 + Math.sin(q * 0.011 + 1.3) * 0.3 + Math.sin(q * 0.031 + 4) * 0.2;
+      const A = reg.amp * amp;
+      let hgt = A * (0.55 + 0.45 * n1);
+      if (reg.shape === 'peaks') hgt = A * (0.3 + 0.7 * Math.abs(Math.sin(q * 0.007 + 0.4)) ** 1.6 * (0.75 + 0.25 * n1));
+      if (reg.shape === 'mesa') hgt = (Math.round((0.55 + 0.45 * n1) * 3) / 3) * A * 0.9;
+      if (reg.shape === 'pines') hgt = A * (0.45 + 0.25 * n1) + (1 - Math.abs(((q / 9) % 2) - 1)) * A * 0.35;
+      if (reg.shape === 'towers') hgt = (seed(Math.floor(q / 22) + (layer === 'far' ? 0 : 500)) * 0.8 + 0.2) * A;
+      hgt = Math.round(hgt / 4) * 4 + (layer === 'far' ? 34 : 12);
+      pts.push({ x: this.cx + Math.sin(th) * (R + hgt), y: this.cy - Math.cos(th) * (R + hgt), hgt, reg, q });
     }
+    c.beginPath();
+    c.moveTo(this.cx + Math.sin(-span) * (R - 40), this.cy - Math.cos(-span) * (R - 40));
+    for (const pt of pts) c.lineTo(pt.x, pt.y);
+    c.lineTo(this.cx + Math.sin(span) * (R - 40), this.cy - Math.cos(span) * (R - 40));
     c.closePath();
     const reg = REGIONS[regionAt(Math.max(0, this.camS))]!;
     c.fillStyle = layer === 'far' ? reg.far : reg.mid;
     c.fill();
-    void colours;
+    if (layer !== 'far') return;
+    // Snow on the high peaks, moonlit mesa tops, lit windows in the city.
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1]!, b = pts[i]!;
+      if (b.reg.shape === 'peaks' && b.hgt > b.reg.amp * amp * 0.62) {
+        c.strokeStyle = '#8aa2c8';
+        c.lineWidth = 4;
+        c.beginPath();
+        c.moveTo(a.x, a.y + 2);
+        c.lineTo(b.x, b.y + 2);
+        c.stroke();
+      } else if (b.reg.shape === 'mesa' && Math.abs(a.hgt - b.hgt) < 1) {
+        c.fillStyle = '#b0682c88';
+        c.fillRect(px(b.x), px(b.y), 4, 2);
+      } else if (b.reg.shape === 'towers') {
+        for (let k = 0; k < b.hgt / 14; k++) {
+          if (seed(b.q * 0.37 + k * 7.1) > 0.55) {
+            const f = (k * 14 + 10) / (b.hgt + 1), th = Math.atan2(b.x - this.cx, this.cy - b.y);
+            const rr = this.R + b.hgt * (1 - f);
+            c.fillStyle = seed(k + b.q) > 0.25 ? '#ffd98a99' : '#b0c4e066';
+            c.fillRect(px(this.cx + Math.sin(th) * rr), px(this.cy - Math.cos(th) * rr), 2, 4);
+          }
+        }
+      }
+    }
   }
 
   /** The little world itself: a dark ball with the region's ground along its top. */
@@ -570,12 +596,12 @@ export class Train {
 
   /** Telegraph poles with sagging wires, out in the country. */
   private wires(c: Ctx): void {
-    const first = Math.floor((this.camS - (this.w / K)) / 90), last = Math.ceil((this.camS + this.w / K) / 90);
+    const SP = u(150), first = Math.floor((this.camS - (this.w / K)) / SP), last = Math.ceil((this.camS + this.w / K) / SP);
     let prev: { x: number; y: number }[] | null = null;
     for (let i = first; i <= last; i++) {
-      const s = i * 90 + 40;
+      const s = i * SP + u(40);
       const r = regionAt(Math.max(0, s));
-      const skip = r >= 5 || STOPS.some(([st]) => Math.abs(s - st) < 200);
+      const skip = r >= 5 || STOPS.some(([st]) => Math.abs(s - st) < u(300));
       if (skip) {
         prev = null;
         continue;
@@ -799,12 +825,12 @@ export class Train {
   /** A country station: platform, canopy, lamp, name board and a bench. */
   private station(s: number, name: string): void {
     const c = this.ctx!;
-    const visible = Math.abs((s - this.camS) * K) < this.w + 400;
+    const visible = Math.abs((s - this.camS) * K) < this.w + 500;
     if (!visible) return;
     const home = s === 0;
     // The platform in short pieces so it follows the curve.
-    for (let d = -230; d <= 70; d += 20) {
-      this.place(s + d, (cc) => {
+    for (let d = -276; d <= 84; d += 24) {
+      this.place(s + u(d), (cc) => {
         cc.fillStyle = '#0a1020';
         cc.fillRect(-13, -12, 26, 12);
         cc.fillStyle = '#0e1628';
@@ -814,7 +840,7 @@ export class Train {
       });
     }
     // A small station house behind, its window lit.
-    this.place(s - 160, (cc) => {
+    this.place(s - u(192), (cc) => {
       cc.fillStyle = '#0e1628';
       cc.fillRect(-46, -58, 92, 46);
       cc.fillStyle = '#060a16';
@@ -838,7 +864,7 @@ export class Train {
       cc.fillRect(0, -66, 4, 2);
     });
     // The lamp and its pool of light.
-    this.place(s - 70, (cc) => {
+    this.place(s - u(84), (cc) => {
       cc.fillStyle = '#060a16';
       cc.fillRect(-2, -86, 4, 74);
       cc.fillRect(-10, -88, 20, 4);
@@ -852,7 +878,7 @@ export class Train {
       cc.fillRect(-110, -170, 220, 170);
     });
     // The name board.
-    this.place(s - 8, (cc) => {
+    this.place(s - u(9.6), (cc) => {
       cc.font = `16px ${FONT}`;
       const tw = Math.max(70, cc.measureText(name).width + 24);
       cc.fillStyle = '#060a16';
@@ -868,7 +894,7 @@ export class Train {
       cc.textAlign = 'left';
     });
     // A bench.
-    this.place(s + 40, (cc) => {
+    this.place(s + u(48), (cc) => {
       cc.fillStyle = '#132038';
       cc.fillRect(-14, -22, 28, 3);
       cc.fillRect(-14, -28, 28, 3);
@@ -881,10 +907,10 @@ export class Train {
   /** Nationals: a great hall of iron and glass over the line, its banner, flags and lights. */
   private terminal(): void {
     const c = this.ctx!;
-    if (Math.abs((NATIONALS - this.camS) * K) > this.w + 900) return;
-    const from = NATIONALS - 260, to = NATIONALS + 520, span = to - from;
+    if (Math.abs((NATIONALS - this.camS) * K) > this.w + 1200) return;
+    const from = NATIONALS - u(312), to = NATIONALS + u(624), span = to - from;
     const lit = this.arrivedAt ? clamp((now() - this.arrivedAt) / 800, 0, 1) : 0;
-    for (let d = from; d <= to; d += 16) {
+    for (let d = from; d <= to; d += u(19.2)) {
       const t = (d - from) / span, top = Math.sin(Math.PI * t) * 200 + 60;
       this.place(d, (cc) => {
         cc.fillStyle = '#060a16';
@@ -893,7 +919,7 @@ export class Train {
         cc.fillRect(-9, -top + 8, 18, top - 30);
         cc.fillStyle = '#0e1628';
         cc.fillRect(-9, -top, 18, 4);
-        if (Math.round((d - from) / 16) % 4 === 0) {
+        if (Math.round((d - from) / u(19.2)) % 4 === 0) {
           cc.fillStyle = '#132038';
           cc.fillRect(-2, -top, 4, top - 10);
         }
@@ -905,7 +931,7 @@ export class Train {
       });
     }
     // The banner, flags on the roof, a crowd's warm lights.
-    this.place(NATIONALS + 120, (cc) => {
+    this.place(NATIONALS + u(144), (cc) => {
       cc.fillStyle = '#060a16';
       cc.fillRect(-120, -236, 240, 40);
       cc.fillStyle = '#ffb85c';
@@ -962,9 +988,9 @@ export class Train {
     c.beginPath();
     c.arc(this.cx, this.cy, R + 3, -Math.PI / 2 - span, -Math.PI / 2 + span);
     c.stroke();
-    const first = Math.floor((this.camS - this.w / K) / 14), last = Math.ceil((this.camS + this.w / K) / 14);
+    const SL = u(16), first = Math.floor((this.camS - this.w / K) / SL), last = Math.ceil((this.camS + this.w / K) / SL);
     for (let i = first; i <= last; i++) {
-      this.place(i * 14, (cc) => {
+      this.place(i * SL, (cc) => {
         cc.fillStyle = '#0e1628';
         cc.fillRect(-4, -6, 8, 4);
       }, 20);
@@ -1149,7 +1175,7 @@ export class Train {
   private fireworks(c: Ctx): void {
     const e = (now() - this.arrivedAt) / 1000;
     if (e > 8 || this.reduced) return;
-    const p = this.at(NATIONALS + 120);
+    const p = this.at(NATIONALS + u(144));
     const colors = ['255,184,92', '255,217,138', '176,196,224', '255,243,212'];
     for (let b = 0; b < 10; b++) {
       const at = b * 0.6, q0 = (e - at) / 1.4;
@@ -1495,7 +1521,7 @@ export class Train {
     }
     if (this.phase === 'plunge') {
       for (const line of Array.from(ladder.children) as HTMLElement[]) {
-        const s = (this.fx?.startDepth ?? 0) + Number(line.dataset.score) * 10 - 66;
+        const s = (this.fx?.startDepth ?? 0) + Number(line.dataset.score) * 10 - u(80);
         const p = this.at(s);
         line.style.left = `${p.x}px`;
         line.style.top = `${p.y - 210}px`;

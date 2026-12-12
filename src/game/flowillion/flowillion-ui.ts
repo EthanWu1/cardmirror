@@ -70,8 +70,8 @@ const judge = (key: keyof typeof JUDGE): string => {
 
 /** Each tier's colour, in OpenKrillion's ramp. */
 export const TIER_COLOR: Record<Rarity, string> = {
-  common: '#8fa3c4',
-  uncommon: '#4de3ff',
+  common: '#6a84b0',
+  uncommon: '#b0c4e0',
   rare: '#ff5252',
   deep: '#9d7bff',
   vault: '#ffd166',
@@ -539,13 +539,11 @@ export function openFlowillion(deps: FlowillionDeps = {}): void {
   const animateScore = (from: number, to: number, gold = false): void => {
     if (instant || from === to) {
       showScore(to);
-      ocean.depth = to * 10;
       return;
     }
     const started = performance.now(), duration = gold ? 1100 : 700;
     const tick = (t: number): void => {
       const p = Math.min(1, (t - started) / duration), e = 1 - (1 - p) ** 4, v = from + (to - from) * e;
-      ocean.depth = v * 10;
       showScore(v);
       if (p < 1) scoreAnim = requestAnimationFrame(tick);
       else {

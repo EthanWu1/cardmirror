@@ -140,7 +140,7 @@ function buddy(col: BuddyColors, crown: boolean): string {
     p.rect(ex, t + 9, 3, 4, INK);
     p.set(ex, t + 9, '#ffffff');
     p.set(ex + 1, t + 9, '#ffffff');
-    p.set(ex + 2, t + 12, '#9fe7ff');
+    p.set(ex + 2, t + 12, '#d4e0f0');
   }
   for (const x of [11, 12, 19, 20]) p.set(x, t + 14, '#ff8aa8');
   for (const [x, y] of [[14, 14], [15, 15], [16, 15], [17, 14]] as const) p.set(x, t + y, INK);
@@ -178,8 +178,8 @@ export const BUDDY_GOLD = buddy({ cap: '#ffcf4a', body: '#ffd166', label: '#7a4a
 function deskSprite(): string {
   const p = new Px(60, 40);
   // The tub on the floor to the left of the desk.
-  p.fill(rr(0, 30, 9, 39, 0), '#2e87a3');
-  p.fill(rr(0, 27, 9, 31, 0), '#46c8e6');
+  p.fill(rr(0, 30, 9, 39, 0), '#526c9a');
+  p.fill(rr(0, 27, 9, 31, 0), '#8aa2c8');
   p.rect(2, 33, 5, 4, '#f4ecd8');
   p.rect(3, 35, 3, 1, '#7a725e');
   // The desk: top plank, apron, legs, kneehole, a bank of drawers.
@@ -247,18 +247,18 @@ function stockIcon(): string {
 function backfileIcon(): string {
   const p = new Px(24, 24);
   // An archive box: lid, body, label, handhold, corner guards.
-  p.fill(rr(2, 4, 21, 9, 1), '#46c8e6');
-  p.fill(rr(3, 9, 20, 21, 1), '#2e87a3');
+  p.fill(rr(2, 4, 21, 9, 1), '#8aa2c8');
+  p.fill(rr(3, 9, 20, 21, 1), '#526c9a');
   p.rect(4, 11, 16, 1, '#1d5d73');
   p.fill(rr(7, 13, 16, 18, 0), '#f4ecd8');
   p.rect(8, 15, 7, 1, '#7a725e');
   p.rect(8, 17, 5, 1, '#7a725e');
   p.rect(8, 13, 8, 1, '#c94a4a');
   p.fill(rr(9, 5, 14, 7, 0), '#12394a');
-  p.rect(10, 6, 4, 1, '#2e87a3');
+  p.rect(10, 6, 4, 1, '#526c9a');
   for (const [x, y] of [[3, 19], [19, 19], [3, 10], [19, 10]] as const) p.rect(x, y, 2, 2, '#ffd166');
   p.rect(2, 8, 20, 1, '#1d5d73');
-  sparkle(p, 20, 3, '#bff4ff');
+  sparkle(p, 20, 3, '#e8f0fa');
   p.outline(INK);
   p.shadow('#0d0b1866');
   return p.toSvg();
@@ -300,8 +300,8 @@ function deepIcon(): string {
   for (const y of [5, 8, 15, 18]) p.rect(7, y, 11, 1, '#ffd166');
   for (const [x, y] of [[4, 2], [18, 2], [4, 19], [18, 19]] as const) p.rect(x, y, 3, 3, '#ffd166');
   // The gem.
-  p.flat((x, y) => Math.abs(x - 13) + Math.abs(y - 11) <= 3, '#5fe3d4');
-  p.flat((x, y) => Math.abs(x - 13) + Math.abs(y - 11) <= 1, '#d6fff9');
+  p.flat((x, y) => Math.abs(x - 13) + Math.abs(y - 11) <= 3, '#ffb85c');
+  p.flat((x, y) => Math.abs(x - 13) + Math.abs(y - 11) <= 1, '#fff3d4');
   p.set(12, 9, '#ffffff');
   p.rect(13, 21, 2, 2, '#e04a5a');
   p.outline(INK);

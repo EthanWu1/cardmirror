@@ -71,7 +71,7 @@
 .dbt-hero { position: absolute; z-index: 3; top: 209px; left: calc(var(--stage-rail) + 16px); right: calc(var(--stage-rail) + 16px); text-align: center; pointer-events: none; transition: opacity .2s; will-change: top; }
 .dbt-hero h1 { margin: 0; font-weight: 400; line-height: .9; position: relative; font-size: inherit; }
 .dbt-open-label { position: absolute; top: -28px; left: 0; right: 0; margin: 0; display: block; color: #8aa2c8; font-size: 10px; letter-spacing: .3em; opacity: .7; }
-.dbt-hero-word { display: block; font-size: clamp(52px, 12.5vw, 118px); letter-spacing: .04em; line-height: .9; text-shadow: -4px 3px #ff5d8f, 4px -3px #4de3ffd9, 0 0 30px #4de3ff59; animation: dbt-flicker 5s step-end infinite; }
+.dbt-hero-word { display: block; font-size: clamp(52px, 12.5vw, 118px); letter-spacing: .04em; line-height: .9; text-shadow: -4px 3px #ff9a52, 4px -3px #8aa2c8d9, 0 0 30px #ffb85c40; animation: dbt-flicker 5s step-end infinite; }
 .dbt-hero-word > span { display: inline-block; animation: dbt-letter 3.2s ease-in-out infinite; animation-delay: calc(var(--letter) * .18s); }
 @keyframes dbt-letter { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes dbt-flicker { 0%, 93%, 95.5%, 100% { opacity: 1; } 94%, 95% { opacity: .82; } }
