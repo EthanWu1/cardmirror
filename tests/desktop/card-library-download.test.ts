@@ -60,6 +60,8 @@ function fakeFetch(routes: (url: string, call: Call, n: number) => Response | Pr
 const zipResponse = (bytes: Uint8Array, status = 200, headers: Record<string, string> = {}): Response =>
   new Response(body(bytes), { status, headers: { 'Content-Length': String(bytes.byteLength), ...headers } });
 
+const auth0 = (c: Call): string | undefined => c.headers['Authorization'];
+
 /** A copy on its own ArrayBuffer (what BodyInit's types want). */
 const body = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer as ArrayBuffer;
 
@@ -150,6 +152,45 @@ describe('downloadResumable', () => {
     expect(f.calls[0]!.headers['Authorization']).toBe(`Bearer ${FAKE_TOKEN}`);
     expect(f.calls[1]!.headers['Authorization']).toBeUndefined();
     expect(JSON.stringify(f.calls[1])).not.toContain(FAKE_TOKEN);
+  });
+
+  it('refuses a redirect to a host that is not openCaselist or its bucket, or one with a port', async () => {
+    const bytes = await bulkZip();
+    for (const loc of [
+      `https://evil.example/weekly/hsld25/${NAME}`,
+      `https://caselist-files.s3.us-east-005.backblazeb2.com:8443/weekly/hsld25/${NAME}`,
+      `https://127.0.0.1/${NAME}`,
+      `https://localhost/${NAME}`,
+      `https://intranet/${NAME}`,
+      `http://files.opencaselist.com/${NAME}`,
+    ]) {
+      const f = fakeFetch((url) => (url.startsWith('https://api.opencaselist.com/') ? new Response(null, { status: 302, headers: { Location: loc } }) : zipResponse(bytes)));
+      await expect(
+        downloadResumable({ url: API_URL, partPath: path.join(tmp, 'r.part'), bearer: FAKE_TOKEN, fetch: f.fn, sleep: noSleep, freeBytes: plenty }),
+        loc,
+      ).rejects.toMatchObject({ kind: 'refused' });
+      expect(f.calls).toHaveLength(1);
+    }
+  });
+
+  it('follows a redirect only from the signed-in route, and never sends the token after one', async () => {
+    const bytes = await bulkZip();
+    // A public link that redirects is refused (only the API route may).
+    const f1 = fakeFetch((url) =>
+      url === PUBLIC_URL ? new Response(null, { status: 302, headers: { Location: PUBLIC_URL.replace(NAME, `x/${NAME}`) } }) : zipResponse(bytes),
+    );
+    await expect(downloadResumable({ url: PUBLIC_URL, partPath: path.join(tmp, 's.part'), fetch: f1.fn, sleep: noSleep, freeBytes: plenty })).rejects.toMatchObject({ kind: 'refused' });
+    // API -> API again (a second hop to the same route) gets no token.
+    let n = 0;
+    const f2 = fakeFetch((url) => {
+      n++;
+      if (n === 1) return new Response(null, { status: 302, headers: { Location: `https://files.opencaselist.com/weekly/hsld25/${NAME}` } });
+      expect(url).toBe(`https://files.opencaselist.com/weekly/hsld25/${NAME}`);
+      return zipResponse(bytes);
+    });
+    await downloadResumable({ url: API_URL, partPath: path.join(tmp, 't.part'), bearer: FAKE_TOKEN, fetch: f2.fn, sleep: noSleep, freeBytes: plenty });
+    expect(auth0(f2.calls[0]!)).toBe(`Bearer ${FAKE_TOKEN}`);
+    for (const c of f2.calls.slice(1)) expect(JSON.stringify(c)).not.toContain(FAKE_TOKEN);
   });
 
   it('a public link gets no token even when one is passed', async () => {

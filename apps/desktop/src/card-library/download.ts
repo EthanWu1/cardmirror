@@ -7,8 +7,9 @@
  * documented, so two are taken (checkBulkUrl):
  *   - a bare path, which the renderer turns into openCaselist's signed-in
  *     route GET /v1/download?path=<path>: the token goes with that request
- *     only (Bearer, never a cookie), and a redirect it answers with is
- *     followed without the token;
+ *     only (Bearer, never a cookie). A redirect it answers with is followed
+ *     only to openCaselist's own hosts or its bucket (no port, no IP, no
+ *     single-label host), and never with the token;
  *   - a public https link on an openCaselist host, fetched with no token.
  * Nothing else is ever fetched, and the token is never stored.
  *
@@ -127,6 +128,47 @@ export interface DownloadOptions {
   freeBytes?: (dir: string) => Promise<number>;
   /** The largest file accepted (default MAX_BULK_BYTES). */
   maxBytes?: number;
+  /** Accept header (default zip). */
+  accept?: string;
+  /** May a redirect from `from` go to `to`? Checked on top of the
+   *  public-https rules in checkRedirect. Default (openCaselist): only a
+   *  redirect answered by the signed-in api.opencaselist.com route, and
+   *  only to openCaselist's own hosts or its bucket. */
+  allowRedirect?: (from: URL, to: URL) => boolean;
+  /** A 200 answer that is a web page instead of the file: the page's
+   *  text (at most 2 MB) -> a URL to fetch instead (checked with
+   *  allowRedirect), or null to give up with `htmlMessage`. Without it,
+   *  the page is saved like any file. */
+  onHtml?: (html: string) => string | null;
+  htmlMessage?: string;
+  /** The message for 401/403/404/410 (default: openCaselist's). */
+  goneMessage?: string;
+}
+
+/** The default redirect rule for bulk zips (see DownloadOptions). */
+export function caselistRedirectAllowed(from: URL, to: URL): boolean {
+  return isCaselistDownloadUrl(from) && bulkHostAllowed(to.hostname);
+}
+
+const MAX_HTML_BYTES = 2 * 1024 * 1024;
+
+async function readSmallText(res: Response, max: number): Promise<string> {
+  if (!res.body) return '';
+  const reader = res.body.getReader();
+  const parts: Uint8Array[] = [];
+  let n = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    n += value.byteLength;
+    if (n > max) {
+      void reader.cancel().catch(() => {});
+      break;
+    }
+    parts.push(value);
+  }
+  return Buffer.concat(parts).toString('utf8');
 }
 
 /** Room kept free on the disk after a download. */
@@ -137,20 +179,36 @@ const realFreeBytes = async (dir: string): Promise<number> => {
   return Number(s.bavail) * Number(s.bsize);
 };
 
-/** Where a redirect may go: public https, a real host name (openCaselist's
- *  route hands out signed storage links). The token is never sent there. */
-function checkRedirect(location: string, base: string): string {
+const REFUSED_REDIRECT = 'The download server sent CardMirror somewhere it does not download from.';
+
+/** Is this a URL CardMirror may fetch at all: https, a real host name (no
+ *  IP literal, localhost or single label), no credentials, no port? */
+export function publicHttpsUrl(u: URL): boolean {
+  const host = u.hostname.toLowerCase().replace(/\.+$/, '');
+  const ipLike = /^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[');
+  return (
+    u.protocol === 'https:' &&
+    !u.username &&
+    !u.password &&
+    !u.port &&
+    !ipLike &&
+    host !== 'localhost' &&
+    !host.endsWith('.localhost') &&
+    !host.endsWith('.local') &&
+    host.includes('.')
+  );
+}
+
+/** Where a redirect may go: a public https URL that `allow` accepts from
+ *  where it came from. The token is never sent there. */
+function checkRedirect(location: string, base: string, allow: (from: URL, to: URL) => boolean): string {
   let u: URL;
   try {
     u = new URL(location, base);
   } catch {
     throw new DownloadError('refused', 'The download server answered oddly. Try again later.');
   }
-  const host = u.hostname.toLowerCase().replace(/\.+$/, '');
-  const ipLike = /^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[');
-  if (u.protocol !== 'https:' || u.username || u.password || ipLike || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || !host.includes('.')) {
-    throw new DownloadError('refused', 'The download server sent CardMirror somewhere it does not download from.');
-  }
+  if (!publicHttpsUrl(u) || !allow(new URL(base), u)) throw new DownloadError('refused', REFUSED_REDIRECT);
   return u.toString();
 }
 
@@ -187,20 +245,24 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
   const sleep = opts.sleep ?? defaultSleep;
   const maxAttempts = opts.maxAttempts ?? 8;
   const maxBytes = opts.maxBytes ?? MAX_BULK_BYTES;
+  const allowRedirect = opts.allowRedirect ?? caselistRedirectAllowed;
   let etag = opts.etag;
   let attempt = 0;
   // openCaselist's route may answer with a redirect to the file's storage;
   // that hop is followed without the token.
+  let origin = opts.url;
   let redirects = 0;
-  let target = opts.url;
+  let target = origin;
+  /** The request about to go out follows a redirect (never gets the token). */
   let viaRedirect = false;
   for (;;) {
     // A retry asks the original link again (a storage link handed out by a
     // redirect may have expired); only the hop just received is followed.
     if (!viaRedirect) {
-      target = opts.url;
+      target = origin;
       redirects = 0;
     }
+    const redirected = viaRedirect;
     viaRedirect = false;
     if (opts.signal?.aborted) throw new DownloadError('cancelled', 'Download cancelled.');
     let got = 0;
@@ -209,12 +271,14 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
     } catch {
       got = 0;
     }
-    const headers: Record<string, string> = { Accept: 'application/zip, application/octet-stream' };
+    const headers: Record<string, string> = { Accept: opts.accept ?? 'application/zip, application/octet-stream' };
     if (got > 0) {
       headers['Range'] = `bytes=${got}-`;
       if (etag) headers['If-Range'] = etag;
     }
-    const toApi = isCaselistDownloadUrl(new URL(target));
+    // The token goes only on the first hop, and only to openCaselist's
+    // signed-in route; a redirected hop never carries it.
+    const toApi = !redirected && target === opts.url && isCaselistDownloadUrl(new URL(target));
     if (toApi && opts.bearer) headers['Authorization'] = `Bearer ${opts.bearer}`;
     let res: Response;
     try {
@@ -231,7 +295,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
       void res.body?.cancel().catch(() => {});
       const loc = res.headers.get('Location');
       if (!loc || ++redirects > 3) throw new DownloadError('refused', 'The download server answered oddly. Try again later.');
-      target = checkRedirect(loc, target);
+      target = checkRedirect(loc, target, allowRedirect);
       viaRedirect = true;
       continue;
     }
@@ -257,7 +321,7 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
     }
     if (res.status === 404 || res.status === 403 || res.status === 410 || res.status === 401) {
       void res.body?.cancel().catch(() => {});
-      throw new DownloadError('gone', 'That bulk file is no longer offered (openCaselist makes a new one each week). Press Update to get the newest.');
+      throw new DownloadError('gone', opts.goneMessage ?? 'That bulk file is no longer offered (openCaselist makes a new one each week). Press Update to get the newest.');
     }
     if (res.status >= 500) {
       void res.body?.cancel().catch(() => {});
@@ -270,6 +334,22 @@ export async function downloadResumable(opts: DownloadOptions): Promise<number> 
     if (res.status !== 200 && res.status !== 206) {
       void res.body?.cancel().catch(() => {});
       throw new DownloadError('refused', `The download was refused (${res.status}).`);
+    }
+    if (opts.onHtml && /text\/html/i.test(res.headers.get('Content-Type') ?? '')) {
+      // A web page where the file should be (Drive's confirm page, or its
+      // "too many downloads" page): never saved as the file.
+      const html = await readSmallText(res, MAX_HTML_BYTES).catch(() => '');
+      const next = opts.onHtml(html);
+      if (!next) throw new DownloadError('refused', opts.htmlMessage ?? 'The server sent a web page instead of the file.');
+      let nu: URL;
+      try {
+        nu = new URL(next);
+      } catch {
+        throw new DownloadError('refused', REFUSED_REDIRECT);
+      }
+      if (!publicHttpsUrl(nu) || !allowRedirect(new URL(target), nu)) throw new DownloadError('refused', REFUSED_REDIRECT);
+      origin = nu.toString();
+      continue;
     }
     const newTag = res.headers.get('ETag');
     if (newTag && newTag !== etag) {
