@@ -1172,6 +1172,13 @@ function sessionCallbacks(deps: CollabUiDeps, getSess: () => ActiveSession | nul
           sess.offlineTimer = setTimeout(() => {
             sess.offlineTimer = null;
             if (!sessions.has(sess.ownerUid) || !cutOff(sess.lastStatus)) return;
+            // A timer can fire a millisecond before Date.now() shows the full
+            // delay; the label check would then still read Syncing… and,
+            // with no further status change, stay there. The delay has
+            // passed, so date the outage back to make the label agree.
+            if (sess.offlineSince !== null) {
+              sess.offlineSince = Math.min(sess.offlineSince, Date.now() - offlineLabelDelayMs);
+            }
             if (isChipSession(sess.ownerUid) && sess.lastStatus) updateChip(sess.lastStatus);
             notifyCollabCopresenceChange();
           }, offlineLabelDelayMs);
